@@ -156,3 +156,69 @@ revoke all on function public.japan_trip_apply(text, text, text, jsonb) from pub
 grant execute on function public.japan_trip_create(text, jsonb) to anon;
 grant execute on function public.japan_trip_state(text) to anon;
 grant execute on function public.japan_trip_apply(text, text, text, jsonb) to anon;
+
+-- 공유용 캡처: 방 비밀번호로 접속한 셋만 보고 올리고 지웁니다.
+-- 개인용 캡처는 서버에 오지 않고 각자 폰(IndexedDB)에 PIN 잠금으로 저장됩니다.
+-- 사진은 앱에서 가로·세로 최대 1400px JPEG로 줄여 data URL로 저장합니다.
+-- 방당 최대 30개, 개당 data 1,200,000자(약 900KB)까지만 받습니다.
+create table if not exists public.japan_trip_caps (
+  id uuid primary key default gen_random_uuid(),
+  token_hash text not null references public.japan_trip_rooms(token_hash) on delete cascade,
+  name text not null,
+  type text not null,
+  data text not null,
+  by_actor text not null,
+  created_at timestamptz not null default now()
+);
+alter table public.japan_trip_caps enable row level security;
+revoke all on public.japan_trip_caps from anon, authenticated;
+
+create or replace function public.japan_trip_cap_add(p_token text, p_actor text, p_name text, p_type text, p_data text)
+returns text language plpgsql security definer set search_path = public as $$
+declare h text; n int;
+begin
+  if p_token is null or length(trim(p_token)) < 10 then return 'invalid'; end if;
+  if p_actor not in ('민영','유빈','도은') then return 'invalid'; end if;
+  if length(coalesce(p_name,'')) = 0 or length(p_name) > 200 then return 'invalid'; end if;
+  if p_type not in ('image/jpeg','image/png','image/webp','application/pdf') then return 'invalid'; end if;
+  if p_data is null or p_data not like 'data:%' then return 'invalid'; end if;
+  if length(p_data) > 1200000 then return 'big'; end if;
+  h := encode(extensions.digest(trim(p_token),'sha256'),'hex');
+  if not exists (select 1 from public.japan_trip_rooms where token_hash=h) then return 'invalid'; end if;
+  select count(*) into n from public.japan_trip_caps where token_hash=h;
+  if n >= 30 then return 'full'; end if;
+  insert into public.japan_trip_caps(token_hash,name,type,data,by_actor)
+  values(h,p_name,p_type,p_data,p_actor);
+  return 'ok';
+end $$;
+
+create or replace function public.japan_trip_cap_list(p_token text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare h text;
+begin
+  if p_token is null or length(trim(p_token)) < 10 then return null; end if;
+  h := encode(extensions.digest(trim(p_token),'sha256'),'hex');
+  if not exists (select 1 from public.japan_trip_rooms where token_hash=h) then return null; end if;
+  return coalesce((select jsonb_agg(jsonb_build_object(
+      'id',id,'name',name,'type',type,'data',data,'by',by_actor,'at',created_at)
+      order by created_at desc)
+    from public.japan_trip_caps where token_hash=h),'[]'::jsonb);
+end $$;
+
+create or replace function public.japan_trip_cap_delete(p_token text, p_id uuid)
+returns text language plpgsql security definer set search_path = public as $$
+declare h text; n int;
+begin
+  if p_token is null or length(trim(p_token)) < 10 then return 'invalid'; end if;
+  h := encode(extensions.digest(trim(p_token),'sha256'),'hex');
+  delete from public.japan_trip_caps where token_hash=h and id=p_id;
+  get diagnostics n = row_count;
+  return case when n=1 then 'ok' else 'invalid' end;
+end $$;
+
+revoke all on function public.japan_trip_cap_add(text,text,text,text,text) from public;
+revoke all on function public.japan_trip_cap_list(text) from public;
+revoke all on function public.japan_trip_cap_delete(text,uuid) from public;
+grant execute on function public.japan_trip_cap_add(text,text,text,text,text) to anon;
+grant execute on function public.japan_trip_cap_list(text) to anon;
+grant execute on function public.japan_trip_cap_delete(text,uuid) to anon;
