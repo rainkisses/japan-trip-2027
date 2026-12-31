@@ -142,6 +142,17 @@ begin
       likes := likes || to_jsonb(p_actor);
     end if;
     s := jsonb_set(s, array['proposals', idx::text, 'likes'], likes);
+  elsif p_kind = 'confirmed' then
+    if jsonb_typeof(p_payload) <> 'object'
+       or length(coalesce(p_payload ->> 'city', '')) > 50
+       or length(coalesce(p_payload ->> 'flight', '')) > 300
+       or length(coalesce(p_payload ->> 'hotel', '')) > 300 then
+      return null;
+    end if;
+    s := jsonb_set(s, '{confirmed}', jsonb_build_object(
+      'city', coalesce(p_payload ->> 'city', ''),
+      'flight', coalesce(p_payload ->> 'flight', ''),
+      'hotel', coalesce(p_payload ->> 'hotel', '')));
   else
     return null;
   end if;
