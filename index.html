@@ -15,8 +15,10 @@ ul,ol{padding-left:22px}li{margin:8px 0}
 #errBtn{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));background:#d00;color:#fff;display:none;z-index:9}#report{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));background:#263238;color:#fff;z-index:9;box-shadow:0 6px 18px #0003}
 dialog{border:0;border-radius:18px;max-width:min(92vw,560px);padding:20px}img.cap{max-width:100%;border-radius:12px}
 @media(max-width:430px){nav{grid-template-columns:repeat(4,1fr);padding:9px 10px;gap:6px}nav button{font-size:14px;padding:10px 4px}h1{font-size:25px}.people{gap:10px}.person{min-width:78px}.person img{width:70px;height:70px}main{padding:12px 11px 92px}.card{padding:16px 15px;border-radius:18px}table{font-size:13px}th,td{padding:8px 5px}}
+#reviewBar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:#263238;color:#fff;font-weight:800}#reviewBar[hidden]{display:none}#reviewBar button{border:0;border-radius:999px;padding:9px 14px;background:#fff;color:#263238;font-weight:800;min-height:40px}button:disabled,input:disabled,textarea:disabled,select:disabled{opacity:.48;cursor:not-allowed}
 </style></head><body>
-<header><h1>일본 여행 2박 3일</h1><div class="sub">2027년 1월 18일 ~ 20일 · 첫 여행, 안전하게</div>
+<div id="reviewBar" hidden><span>검수 모드 · 보기 전용</span><button type="button" onclick="exitReview()">나가기</button></div>
+<header><h1 id="appTitle">일본 여행 2박 3일</h1><div class="sub">2027년 1월 18일 ~ 20일 · 첫 여행, 안전하게</div>
 <div class="people" id="people"></div><p class="small">나는 누구? 사진을 눌러 바꿔요.</p>
 <p class="small" id="sync">동기화 확인 중…</p></header>
 <nav id="tabs"></nav><main id="app"></main>
@@ -33,14 +35,19 @@ const cities=[
 {name:'오사카',price:'약 31만~40만원',air:'진에어·제주항공 등',why:'쇼핑과 먹거리가 많고 볼거리가 모여 있어요.',airport:'간사이공항에서 난바까지 난카이 라피트 최단 약 34분.',spots:'도톤보리, 신사이바시, 우메다, 오사카성, 유니버설(하루 일정)'},
 {name:'도쿄',price:'나리타 약 40만~46만원 · 김포-하네다 ANA 약 54만원부터',air:'제주항공·ANA 등',why:'선택지가 가장 많지만 이동이 길고 복잡해요.',airport:'하네다에서 시나가와 게이큐 약 11분, 나리타에서 우에노 스카이라이너 최단 약 41분.',spots:'시부야, 하라주쿠, 아사쿠사, 긴자, 지유가오카 카페'}];
 let me=localStorage.me||'민영', tab='추천', state=JSON.parse(localStorage.jt||'{"votes":{},"proposals":[],"checks":{}}');
+let review=new URLSearchParams(location.search).get('owner-check')==='1';
 function save(){localStorage.jt=JSON.stringify(state);localStorage.me=me}
 const PEOPLE=[['민영','minyoung.jpg'],['유빈','yubin.jpg'],['도은','doeun.jpg']];
-function setMe(n){me=n;save();render()}
+function setMe(n){if(review)return;me=n;save();render()}
+function applyReview(){document.getElementById('reviewBar').hidden=!review;document.getElementById('report').disabled=review;if(!review)return;document.querySelectorAll('#app button,#app input,#app textarea,#app select,.person').forEach(e=>e.disabled=true);syncEl('검수 모드예요. 방 코드 없이 보기만 할 수 있어요.')}
+function enterReview(){if(review)return;review=true;history.replaceState(null,'',location.pathname+'?owner-check=1');render()}
+function exitReview(){review=false;history.replaceState(null,'',location.pathname);document.getElementById('report').disabled=false;render();sync()}
+let titleTimer;const appTitle=document.getElementById('appTitle');appTitle.addEventListener('pointerdown',()=>{titleTimer=setTimeout(enterReview,1200)});['pointerup','pointerleave','pointercancel'].forEach(ev=>appTitle.addEventListener(ev,()=>clearTimeout(titleTimer)));appTitle.addEventListener('contextmenu',e=>e.preventDefault());
 function renderPeople(){document.getElementById('people').innerHTML=PEOPLE.map(([n,img])=>`<button type=button class="person ${n==me?'on':''}" onclick="setMe('${n}')" aria-pressed="${n==me}"><img src="${img}" alt="${n}">${n}${n==me?' ✓':''}</button>`).join('')}
 async function rpc(fn,body){let r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw Error(r.status);return r.json()}
-async function sync(){let code=localStorage.code;if(!code){syncEl('아직 우리 방에 연결 안 됐어요. 사용법에서 방을 만들거나 접속하세요.');return}try{let s=await rpc('japan_trip_state',{p_token:code});if(s){syncEl('우리 방 연결됨 · 셋이 실시간으로 같이 봐요');if(JSON.stringify(s)!=JSON.stringify(state)){state=s;save();render()}}}catch(e){syncEl('우리 방 연결을 확인 중이에요. 안 되면 코드가 맞는지 봐 주세요.')}}
+async function sync(){if(review){syncEl('검수 모드예요. 방 코드 없이 보기만 할 수 있어요.');return}let code=localStorage.code;if(!code){syncEl('아직 우리 방에 연결 안 됐어요. 사용법에서 방을 만들거나 접속하세요.');return}try{let s=await rpc('japan_trip_state',{p_token:code});if(s){syncEl('우리 방 연결됨 · 셋이 실시간으로 같이 봐요');if(JSON.stringify(s)!=JSON.stringify(state)){state=s;save();render()}}}catch(e){syncEl('우리 방 연결을 확인 중이에요. 안 되면 코드가 맞는지 봐 주세요.')}}
 function syncEl(t){document.getElementById('sync').textContent=t}
-async function push(kind,payload){let code=localStorage.code;if(!code)return;try{let r=await rpc('japan_trip_apply',{p_token:code,p_actor:me,p_kind:kind,p_payload:payload});if(!r){syncEl('방 코드가 맞지 않아 동기화가 안 됐어요. 사용법에서 다시 접속해 주세요.');return}sync()}catch(e){syncEl('동기화가 잠시 안 됐어요. 이 기기에는 저장됐어요.')}}
+async function push(kind,payload){if(review)return;let code=localStorage.code;if(!code)return;try{let r=await rpc('japan_trip_apply',{p_token:code,p_actor:me,p_kind:kind,p_payload:payload});if(!r){syncEl('방 코드가 맞지 않아 동기화가 안 됐어요. 사용법에서 다시 접속해 주세요.');return}sync()}catch(e){syncEl('동기화가 잠시 안 됐어요. 이 기기에는 저장됐어요.')}}
 const tabs=['추천','제안방','계획 수립','확정','안전·체크리스트','팁','사용법'];
 function render(){renderPeople();tabsEl();let h='';
  if(tab=='추천'){h='<div class=card><label>나는 누구?</label><select onchange="setMe(this.value)">'+['민영','유빈','도은'].map(n=>`<option ${n==me?'selected':''}>${n}</option>`).join('')+'</select><p class=small>항공 가격은 2026-12-31 저녁 확인 기준, 수하물 포함 여부는 운임별 확인이 필요해요.</p></div><div class=grid>'+cities.map(c=>{let v=Object.entries(state.votes).filter(([k,x])=>x==c.name).map(([k])=>k);return `<section class=card><h2>${c.name}</h2><p>${c.why}</p><p><b>항공 가격대</b> ${c.price}<br><b>항공사 제안</b> ${c.air}</p><p><b>공항에서</b> ${c.airport}</p><p><b>갈 만한 곳</b> ${c.spots}</p><button class="btn vote ${state.votes[me]==c.name?'on':''}" onclick="vote('${c.name}')">${state.votes[me]==c.name?'투표 취소':'투표하기'}</button> <span>${v.join(' · ')}</span></section>`}).join('')+'</div>'}
@@ -72,23 +79,23 @@ function render(){renderPeople();tabsEl();let h='';
  <p><button class=btn type=button onclick="createRoom()">방 만들기</button> <button class=btn type=button onclick="joinRoom()">방 접속하기</button> ${localStorage.code?'<button class=btn type=button onclick="leaveRoom()">연결 끊기</button>':''}</p>
  <p class=small id=roomMsg>${localStorage.code?'이 기기는 우리 방에 연결돼 있어요.':'아직 연결 전이라 이 기기에만 저장돼요.'}</p></div>
  <div class=card><h2>아이폰 설치</h2><p>Safari에서 이 페이지를 열고 공유 버튼 → 홈 화면에 추가를 누르세요.</p></div>`}
- app.innerHTML=h;if(tab=='확정')drawCaps()}
+ app.innerHTML=h;if(tab=='확정')drawCaps();applyReview()}
 function tabsEl(){document.getElementById('tabs').innerHTML=tabs.map(t=>`<button class="${t==tab?'on':''}" onclick="tab='${t}';render()">${t}</button>`).join('')}
-function vote(c){state.votes[me]=state.votes[me]==c?'':c;save();render();push('vote',{city:state.votes[me]})}
-function addP(){let t=pt.value.trim(),b=pb.value;if(!t)return;state.proposals.unshift({title:t,body:b,by:me,likes:[]});save();render();push('proposal',{title:t,body:b})}
-function like(i){let p=state.proposals[i];p.likes=p.likes.includes(me)?p.likes.filter(x=>x!=me):[...p.likes,me];save();render();push('like',{index:i})}
-function chk(i,v){state.checks[i]=v;save();push('check',{index:i,value:v})}
-function cap(inp){let f=inp.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{let a=JSON.parse(localStorage.caps||'[]');a.push({name:f.name,data:r.result});localStorage.caps=JSON.stringify(a);drawCaps()};r.readAsDataURL(f)}
+function vote(c){if(review)return;state.votes[me]=state.votes[me]==c?'':c;save();render();push('vote',{city:state.votes[me]})}
+function addP(){if(review)return;let t=pt.value.trim(),b=pb.value;if(!t)return;state.proposals.unshift({title:t,body:b,by:me,likes:[]});save();render();push('proposal',{title:t,body:b})}
+function like(i){if(review)return;let p=state.proposals[i];p.likes=p.likes.includes(me)?p.likes.filter(x=>x!=me):[...p.likes,me];save();render();push('like',{index:i})}
+function chk(i,v){if(review)return;state.checks[i]=v;save();push('check',{index:i,value:v})}
+function cap(inp){if(review)return;let f=inp.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{let a=JSON.parse(localStorage.caps||'[]');a.push({name:f.name,data:r.result});localStorage.caps=JSON.stringify(a);drawCaps()};r.readAsDataURL(f)}
 function drawCaps(){let a=JSON.parse(localStorage.caps||'[]');caps.innerHTML=a.map((x,i)=>`<div><p>${x.name} <button class=btn onclick="delCap(${i})">삭제</button></p>${x.data.startsWith('data:image')?`<img class=cap src="${x.data}">`:''}</div>`).join('')}
-function delCap(i){let a=JSON.parse(localStorage.caps||'[]');a.splice(i,1);localStorage.caps=JSON.stringify(a);drawCaps()}
+function delCap(i){if(review)return;let a=JSON.parse(localStorage.caps||'[]');a.splice(i,1);localStorage.caps=JSON.stringify(a);drawCaps()}
 
 function roomMsg(t){let e=document.getElementById('roomMsg');if(e)e.textContent=t;syncEl(t)}
 function getCode(){let c=document.getElementById('code').value.trim();if(c.length<10){roomMsg('방 코드는 10자 이상으로 만들어 주세요.');return ''}return c}
-function makeCode(){let a='abcdefghjkmnpqrstuvwxyz23456789',c='';let r=new Uint32Array(14);crypto.getRandomValues(r);for(let x of r)c+=a[x%a.length];document.getElementById('code').value=c;roomMsg('코드를 만들었어요. 방 만들기를 누른 뒤 나머지 둘에게만 보내세요.')}
-async function copyCode(){let c=document.getElementById('code').value.trim();if(!c){roomMsg('먼저 코드를 만들어 주세요.');return}try{await navigator.clipboard.writeText(c);roomMsg('코드를 복사했어요. 나머지 둘에게만 보내세요.')}catch(e){roomMsg('복사가 안 됐어요. 코드를 길게 눌러 복사해 주세요.')}}
-async function createRoom(){let c=getCode();if(!c)return;roomMsg('방을 만드는 중이에요…');try{let r=await rpc('japan_trip_create',{p_token:c,p_state:state});if(r=='created'){localStorage.code=c;roomMsg('우리 방을 만들었어요. 이 코드를 나머지 둘에게만 보내세요.');render()}else if(r=='exists'){roomMsg('이미 있는 방 코드예요. 내 방이면 방 접속하기를 누르고, 새 방이면 다른 코드를 만드세요.')}else roomMsg('방을 만들지 못했어요. 코드를 더 길게 만들어 보세요.')}catch(e){roomMsg('서버 연결이 안 됐어요. 잠시 뒤 다시 눌러 주세요.')}}
-async function joinRoom(){let c=getCode();if(!c)return;roomMsg('방에 접속하는 중이에요…');try{let s=await rpc('japan_trip_state',{p_token:c});if(!s){roomMsg('그 코드의 방이 없어요. 코드를 다시 확인하거나, 아직 아무도 안 만들었으면 한 명이 방 만들기를 눌러 주세요.');return}localStorage.code=c;state=s;save();roomMsg('우리 방에 접속했어요. 이제 셋이 같이 봐요.');render()}catch(e){roomMsg('서버 연결이 안 됐어요. 잠시 뒤 다시 눌러 주세요.')}}
-function leaveRoom(){delete localStorage.code;roomMsg('연결을 끊었어요. 지금부터는 이 기기에만 저장돼요.');render()}
+function makeCode(){if(review)return;let a='abcdefghjkmnpqrstuvwxyz23456789',c='';let r=new Uint32Array(14);crypto.getRandomValues(r);for(let x of r)c+=a[x%a.length];document.getElementById('code').value=c;roomMsg('코드를 만들었어요. 방 만들기를 누른 뒤 나머지 둘에게만 보내세요.')}
+async function copyCode(){if(review)return;let c=document.getElementById('code').value.trim();if(!c){roomMsg('먼저 코드를 만들어 주세요.');return}try{await navigator.clipboard.writeText(c);roomMsg('코드를 복사했어요. 나머지 둘에게만 보내세요.')}catch(e){roomMsg('복사가 안 됐어요. 코드를 길게 눌러 복사해 주세요.')}}
+async function createRoom(){if(review)return;let c=getCode();if(!c)return;roomMsg('방을 만드는 중이에요…');try{let r=await rpc('japan_trip_create',{p_token:c,p_state:state});if(r=='created'){localStorage.code=c;roomMsg('우리 방을 만들었어요. 이 코드를 나머지 둘에게만 보내세요.');render()}else if(r=='exists'){roomMsg('이미 있는 방 코드예요. 내 방이면 방 접속하기를 누르고, 새 방이면 다른 코드를 만드세요.')}else roomMsg('방을 만들지 못했어요. 코드를 더 길게 만들어 보세요.')}catch(e){roomMsg('서버 연결이 안 됐어요. 잠시 뒤 다시 눌러 주세요.')}}
+async function joinRoom(){if(review)return;let c=getCode();if(!c)return;roomMsg('방에 접속하는 중이에요…');try{let s=await rpc('japan_trip_state',{p_token:c});if(!s){roomMsg('그 코드의 방이 없어요. 코드를 다시 확인하거나, 아직 아무도 안 만들었으면 한 명이 방 만들기를 눌러 주세요.');return}localStorage.code=c;state=s;save();roomMsg('우리 방에 접속했어요. 이제 셋이 같이 봐요.');render()}catch(e){roomMsg('서버 연결이 안 됐어요. 잠시 뒤 다시 눌러 주세요.')}}
+function leaveRoom(){if(review)return;delete localStorage.code;roomMsg('연결을 끊었어요. 지금부터는 이 기기에만 저장돼요.');render()}
 render();sync();setInterval(sync,5000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
