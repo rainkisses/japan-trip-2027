@@ -19,14 +19,28 @@ dialog{border:0;border-radius:18px;max-width:min(94vw,760px);padding:20px}dialog
 .capNote{background:#fff7f9;border:1px solid #ffd3df;border-radius:14px;padding:12px 14px}.emptyCap{border:2px dashed #e8a9bd;border-radius:16px;padding:18px;text-align:center;color:#6b5a61}
 @media(max-width:430px){nav{grid-template-columns:repeat(4,1fr);padding:9px 10px;gap:6px}nav button{font-size:14px;padding:10px 4px}h1{font-size:25px}.people{gap:10px}.person{min-width:78px}.person img{width:70px;height:70px}main{padding:12px 11px 92px}.card{padding:16px 15px;border-radius:18px}table{font-size:13px}th,td{padding:8px 5px}}
 
-.timeline{background:linear-gradient(180deg,#16294d,#10203e);color:#eaf2ff;border-radius:22px;padding:20px 18px;margin:14px 0}
-.timeline h2{margin:0 0 14px}
-.tl{position:relative;padding-left:64px;padding-bottom:18px}
-.tl:before{content:"";position:absolute;left:23px;top:48px;bottom:-2px;border-left:3px dotted #5b7db3}
-.tl:last-child:before{display:none}
-.tl .ic{position:absolute;left:0;top:0;width:48px;height:48px;border-radius:50%;background:#0d1b33;border:2px solid #4d6fa5;display:grid;place-items:center;font-size:22px}
-.tl.hot .ic{background:#7db8ff;border-color:#7db8ff}
-.tl b{display:block;font-size:17px}.tl span{display:block;color:#b9cbe8;font-size:14px;margin-top:2px}
+.schedHero{background:linear-gradient(145deg,#1b3560,#0e1e3c 68%);color:#eef5ff;border-radius:24px;padding:20px 16px 16px;margin:14px 0;box-shadow:0 12px 30px #10203e33;overflow:hidden;position:relative}
+.schedHero:before{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-110px;top:-130px;background:#ff5d8f33}
+.schedHero h2{margin:0;font-size:23px;position:relative}.schedHero .lead{color:#bfd2f2;margin:5px 0 16px;position:relative}
+.bigRoute{display:grid;grid-template-columns:1fr 22px 1fr 22px 1fr 22px 1fr;align-items:center;position:relative;margin:4px 0 16px}
+.bigRoute .stop{text-align:center;min-width:0}.bigRoute .stop i{width:52px;height:52px;margin:auto;border-radius:50%;display:grid;place-items:center;background:#0a1830;border:2px solid #6387bd;color:#8fc0ff}.bigRoute .stop.hot i{background:#82baff;border-color:#82baff;color:#fff;box-shadow:0 0 0 5px #82baff26}.bigRoute .stop b{display:block;font-size:14px;margin-top:6px;white-space:nowrap}.bigRoute .stop small{display:block;color:#a9bfdf;font-size:11px;white-space:nowrap}.bigRoute .arr{color:#82baff;font-size:22px;font-weight:900;text-align:center}
+.dayJump{display:grid;grid-template-columns:1fr 18px 1fr 18px 1fr;align-items:stretch;position:relative}.dayJump button{border:1px solid #5276a8;background:#ffffff12;color:#fff;border-radius:16px;padding:11px 5px;font:inherit;cursor:pointer;min-height:58px}.dayJump button b{display:block;font-size:16px}.dayJump button span{display:block;color:#bfd2f2;font-size:12px;margin-top:2px}.dayJump em{align-self:center;text-align:center;color:#82baff;font-style:normal;font-weight:900}
+.dayCard{background:linear-gradient(180deg,#172e55,#101f3d);color:#eef5ff;border-radius:24px;padding:18px 16px 8px;margin:14px 0;box-shadow:0 10px 26px #10203e2b;scroll-margin-top:118px}
+.dayHead{display:flex;gap:13px;align-items:center;border-bottom:1px solid #ffffff24;padding-bottom:14px;margin-bottom:16px}.dateBox{flex:0 0 66px;text-align:center;background:#82baff;color:#0d2145;border-radius:17px;padding:8px 3px}.dateBox b{display:block;font-size:24px;line-height:1}.dateBox span{font-size:11px;font-weight:800;white-space:nowrap}.dayHead h3{margin:0;font-size:20px}.dayHead p{margin:3px 0 0;color:#bfd2f2;font-size:13px}
+.miniRoute{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:0 0 17px}.miniRoute i{font-style:normal;background:#ffffff16;border:1px solid #ffffff26;border-radius:999px;padding:5px 9px;font-size:12px;font-weight:800}.miniRoute em{font-style:normal;color:#82baff;font-weight:900}
+.tl{position:relative;padding-left:72px;padding-bottom:22px;min-height:64px}
+.tl:before{content:"";position:absolute;left:27px;top:58px;bottom:3px;border-left:3px dotted #6387bd}
+.tl:after{content:"⌄";position:absolute;left:20px;bottom:-3px;color:#82baff;font-size:18px;font-weight:900;line-height:1}
+.tl:last-child:before,.tl:last-child:after{display:none}
+.tl .ic{position:absolute;left:0;top:0;width:56px;height:56px;border-radius:50%;background:#0a1830;border:2px solid #5276a8;display:grid;place-items:center;color:#8fc0ff}
+.tl .ic svg,.bigRoute svg{width:29px;height:29px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tl.hot .ic{background:#82baff;border-color:#82baff;color:#fff;box-shadow:0 0 0 5px #82baff26}
+.tl.pink .ic{background:#ff5d8f;border-color:#ff8fab;color:#fff;box-shadow:0 0 0 5px #ff5d8f26}
+.tl .when{display:inline-block;background:#ffffff18;color:#cfe2ff;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:900;margin:1px 0 5px}
+.tl b{display:block;font-size:18px;line-height:1.3}.tl span{display:block;color:#bfd2f2;font-size:14px;margin-top:3px;line-height:1.5}
+.tl .pending{display:inline-block;border:1.5px dashed #ff9fbd;color:#ffd3df;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:800;margin-top:7px}
+.tl .done{display:inline-block;background:#ff5d8f;color:#fff;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:900;margin-top:7px}
+@media(max-width:430px){.schedHero{padding:18px 13px 14px}.bigRoute{grid-template-columns:1fr 16px 1fr 16px 1fr 16px 1fr}.bigRoute .stop i{width:46px;height:46px}.bigRoute .stop b{font-size:13px}.bigRoute .arr{font-size:18px}.dayCard{padding:16px 13px 6px}.tl{padding-left:66px}.tl .ic{width:52px;height:52px}.tl:before{left:25px;top:54px}.tl:after{left:18px}.dateBox{flex-basis:60px}}
 .chk{border:1px solid #ffe0e8;border-radius:16px;padding:13px 14px;margin:10px 0;background:#fffafc}
 .chk b{font-size:16px}.chk p{margin:5px 0 10px;color:#6b5a61;font-size:14px}
 .who{display:flex;gap:8px;flex-wrap:wrap}
@@ -101,18 +115,75 @@ function bgSVG(city){
 }
 function drawBg(){let city=(state.confirmed||{}).city||'';let known=['후쿠오카','오사카','도쿄'].includes(city)?city:'';document.getElementById('bgArt').innerHTML=bgSVG(known);document.getElementById('cityChip').innerHTML=known?`<span class=cityChip>확정 도시 · ${known}</span>`:'<span class=cityChip>도시 정하는 중</span>'}
 
+const ICONS={
+home:'<path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/>',
+bus:'<rect x="4" y="4" width="16" height="14" rx="3"/><path d="M4 11h16M8 21l1-3M16 21l-1-3"/><circle cx="8" cy="15" r="1"/><circle cx="16" cy="15" r="1"/>',
+tower:'<path d="M12 3v18M8 21h8M9 21l1-9h4l1 9M7 12h10M9 7h6"/>',
+plane:'<path d="M3 12 21 4l-5 17-4-7-9-2Z"/><path d="m12 14 9-10"/>',
+pin:'<path d="M12 21s7-6 7-12a7 7 0 1 0-14 0c0 6 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/>',
+hotel:'<path d="M5 21V5h11v16M3 21h18M16 10h4v11"/><path d="M8 8h2M12 8h2M8 12h2M12 12h2M10 21v-4h3v4"/>',
+food:'<path d="M6 3v8M3 3v4a3 3 0 0 0 6 0V3M6 11v10M17 3c-2 3-2 7 0 9v9M17 3v18"/>',
+shop:'<path d="M5 8h14l-1 13H6L5 8Z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/>',
+moon:'<path d="M20 15A8 8 0 1 1 9 4a6.5 6.5 0 0 0 11 11Z"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/>',
+camera:'<rect x="3" y="7" width="18" height="13" rx="3"/><path d="m8 7 1.5-3h5L16 7"/><circle cx="12" cy="13" r="3.5"/>',
+bag:'<rect x="5" y="7" width="14" height="14" rx="3"/><path d="M9 7V4h6v3M9 21v-9M15 21v-9"/>',
+gift:'<rect x="4" y="10" width="16" height="11"/><path d="M3 6h18v4H3zM12 6v15M12 6a3 3 0 1 1 3-3c0 2-3 3-3 3ZM12 6a3 3 0 1 0-3-3c0 2 3 3 3 3Z"/>',
+check:'<path d="m5 12 4 4L19 6"/>'};
+function icon(n){return `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||ICONS.pin}</svg>`}
+function tlNode(ic,when,title,desc,cls='',tag=''){return `<div class="tl ${cls}"><div class=ic>${icon(ic)}</div><span class=when>${when}</span><b>${title}</b><span>${desc}</span>${tag}</div>`}
+function scheduleHTML(c){
+ let city=c.city||'일본',known=cities.find(x=>x.name==c.city);
+ let cityTag=c.city?`<span class=done>확정 · ${esc(c.city)}</span>`:'<span class=pending>도시 정하면 여기에 표시돼요</span>';
+ let flightTag=c.flight?`<span class=done>확정 · ${esc(c.flight)}</span>`:'<span class=pending>항공 예약하면 여기에 표시돼요</span>';
+ let hotelTag=c.hotel?`<span class=done>확정 · ${esc(c.hotel)}</span>`:'<span class=pending>숙소 예약하면 여기에 표시돼요</span>';
+ let cityTo=c.city?c.city+'로':'일본으로';let spots=known?known.spots:'도시가 정해지면 그 도시의 핵심 장소를 여기에 넣어요.';
+ return `<section class=schedHero><h2>2박 3일 여정 한눈에</h2><p class=lead>집에서 출발해 일본을 보고 다시 집으로 돌아오는 흐름이에요.</p>
+ <div class=bigRoute>
+  <div class=stop><i>${icon('home')}</i><b>집</b><small>수원</small></div><div class=arr>→</div>
+  <div class=stop><i>${icon('tower')}</i><b>인천공항</b><small>리무진</small></div><div class=arr>→</div>
+  <div class="stop hot"><i>${icon('plane')}</i><b>${esc(city)}</b><small>2박 3일</small></div><div class=arr>→</div>
+  <div class=stop><i>${icon('home')}</i><b>집</b><small>귀가</small></div>
+ </div>
+ <div class=dayJump>
+  <button type=button onclick="document.getElementById('day1').scrollIntoView({behavior:'smooth'})"><b>1월 18일 월</b><span>출발하는 날</span></button><em>→</em>
+  <button type=button onclick="document.getElementById('day2').scrollIntoView({behavior:'smooth'})"><b>1월 19일 화</b><span>일본 핵심 일정</span></button><em>→</em>
+  <button type=button onclick="document.getElementById('day3').scrollIntoView({behavior:'smooth'})"><b>1월 20일 수</b><span>돌아오는 날</span></button>
+ </div></section>
+ <section class=dayCard id=day1><div class=dayHead><div class=dateBox><b>18</b><span>1월 · 월요일</span></div><div><h3>출발하는 날</h3><p>집 → 공항 → 비행기 → 숙소까지</p></div></div>
+ <div class=miniRoute><i>집</i><em>→</em><i>영통역</i><em>→</em><i>인천공항</i><em>→</em><i>${esc(city)}</i><em>→</em><i>숙소</i></div>
+ ${tlNode('home','출발 전','집에서 출발','여권·지갑·충전기·보조배터리를 마지막으로 확인하고 정류장으로 가요.')}
+ ${tlNode('bus','공항 가는 길','영통역에서 리무진 4100번','영통역 8번 출구·더마레보호텔 앞에서 타요. 아래 시간표에서 비행기 시간에 맞는 차를 고르세요.')}
+ ${tlNode('tower','비행기 출발 3시간 전','인천공항 도착','체크인 → 짐 부치기 → 보안검색 → 출국심사 순서로 움직여요.')}
+ ${tlNode('plane','비행기 타는 시간',esc(cityTo)+' 출발','탑승구와 좌석은 예약 캡처에서 확인해요.','hot',flightTag)}
+ ${tlNode('pin','일본 도착 후',esc(city)+' 도착','입국심사·세관 QR을 보여주고 짐을 찾은 뒤 숙소로 이동해요.','pink',cityTag)}
+ ${tlNode('hotel','숙소 도착','체크인하고 짐 풀기','숙소 주소와 방 번호를 셋이 공유해요.','',hotelTag)}
+ ${tlNode('food','저녁','가볍게 저녁·동네 산책','첫날은 무리하지 말고 숙소 근처에서 먹고, 밤에는 셋이 함께 돌아와요.')}
+ </section>
+ <section class=dayCard id=day2><div class=dayHead><div class=dateBox><b>19</b><span>1월 · 화요일</span></div><div><h3>일본 핵심 일정</h3><p>하루 종일 ${esc(city)} 즐기기</p></div></div>
+ <div class=miniRoute><i>숙소</i><em>→</em><i>관광</i><em>→</em><i>카페·점심</i><em>→</em><i>쇼핑</i><em>→</em><i>숙소</i></div>
+ ${tlNode('sun','아침','숙소에서 출발','오늘 갈 곳과 돌아오는 길을 지도에 저장하고 출발해요.')}
+ ${tlNode('camera','오전','핵심 장소 보기',esc(spots),'pink')}
+ ${tlNode('food','점심','점심·카페 쉬기','줄이 길면 가까운 다른 가게로 바꿔도 돼요. 현금이 필요한지 먼저 확인해요.')}
+ ${tlNode('shop','오후','쇼핑·기념품 보기','면세 대상이면 여권을 챙기고, 짐 무게를 생각해서 사요.')}
+ ${tlNode('food','저녁','저녁 먹고 숙소로','밤에는 혼자 다니지 않고 셋이 함께 숙소로 돌아와요.')}
+ ${tlNode('moon','밤','짐 정리·내일 확인','귀국 비행기와 공항 가는 시간을 확인하고 짐을 미리 싸요.')}
+ </section>
+ <section class=dayCard id=day3><div class=dayHead><div class=dateBox><b>20</b><span>1월 · 수요일</span></div><div><h3>돌아오는 날</h3><p>숙소 → 공항 → 인천 → 집까지</p></div></div>
+ <div class=miniRoute><i>숙소</i><em>→</em><i>${esc(city)} 공항</i><em>→</em><i>인천공항</i><em>→</em><i>리무진</i><em>→</em><i>집</i></div>
+ ${tlNode('bag','아침','체크아웃·짐 확인','방에 충전기·여권·지갑이 남지 않았는지 셋이 같이 확인해요.')}
+ ${tlNode('gift','공항 가기 전','마지막 기념품','공항 이동 시간을 먼저 잡고, 남는 시간에만 들러요.')}
+ ${tlNode('tower','비행기 출발 전','일본 공항 도착','체크인·짐 부치기·보안검색을 마치고 탑승구 근처에서 기다려요.','hot',flightTag)}
+ ${tlNode('plane','비행기 타는 시간','인천으로 출발','도착 후 입국심사와 짐 찾기에 시간이 걸릴 수 있어요.')}
+ ${tlNode('bus','인천 도착 후','리무진 타고 수원으로','터미널에 맞는 타는 곳은 아래 돌아오는 날 안내에서 확인해요.')}
+ ${tlNode('home','저녁','집 도착','여행 끝. 예약 캡처와 영수증은 필요할 때까지 지우지 마세요.','pink')}
+ </section>
+ <p class=small>도시·항공·숙소가 확정되면 위 일정 카드에 자동으로 표시돼요. 아직 정해지지 않은 항목은 분홍 점선으로 표시했어요.</p>`}
 function render(){drawBg();renderPeople();tabsEl();let h='';
  if(tab=='추천'){h=guideSteps()+'<div class=card><label>나는 누구?</label><select onchange="setMe(this.value)">'+['민영','유빈','도은'].map(n=>`<option ${n==me?'selected':''}>${n}</option>`).join('')+'</select><p class=small>항공 가격은 2026-12-31 저녁 확인 기준, 수하물 포함 여부는 운임별 확인이 필요해요.</p></div><div class=grid>'+cities.map(c=>{let v=Object.entries(state.votes).filter(([k,x])=>x==c.name).map(([k])=>k);return `<section class=card><h2>${c.name}</h2><p>${c.why}</p><p><b>항공 가격대</b> ${c.price}<br><b>항공사 제안</b> ${c.air}</p><p><b>공항에서</b> ${c.airport}</p><p><b>갈 만한 곳</b> ${c.spots}</p><button class="btn vote ${state.votes[me]==c.name?'on':''}" onclick="vote('${c.name}')">${state.votes[me]==c.name?'투표 취소':'투표하기'}</button> <span>${v.join(' · ')}</span></section>`}).join('')+'</div>'}
  if(tab=='제안방'){h=`<div class=card><h2>제안방</h2><p class=small>셋이 제안을 올리고 찬성해요. 다시 누르면 찬성이 취소돼요. 방 비밀번호는 제안방만이 아니라 도시 투표·찬성·체크리스트까지 셋이 같이 보는 전체 방 열쇠예요.</p>${localStorage.code?'':'<p><b>아직 우리 방에 연결 안 됐어요.</b> 지금 올린 제안뿐 아니라 투표·체크도 이 기기에만 보여요. 셋이 같이 보려면 방을 만들거나 접속하세요. <button class=btn onclick="tab=\'사용법\';render()">방 만들러 가기</button></p>'}<input id=pt placeholder="제안 제목"><textarea id=pb placeholder="내용"></textarea><button class=btn onclick="addP()">제안 올리기</button></div>`+state.proposals.map((p,i)=>`<div class=card><b>${esc(p.title)}</b> <span class=small>${esc(p.by)}</span><p>${esc(p.body)}</p><button class="btn vote ${p.likes.includes(me)?'on':''}" onclick="like(${i})">찬성 ${p.likes.length}</button></div>`).join('')}
  if(tab=='계획 수립'){let c=state.confirmed||{};let conf=(c.city||c.flight||c.hotel)?`<div class=card><h2>확정된 일정</h2><p>${c.city?'<b>도시</b> '+esc(c.city)+'<br>':''}${c.flight?'<b>항공</b> '+esc(c.flight)+'<br>':''}${c.hotel?'<b>숙소</b> '+esc(c.hotel):''}</p><p class=small>확정 탭에서 바꾸면 여기도 자동으로 바뀌어요.</p></div>`:'';h=conf+`
-<div class=timeline><h2>여정 한눈에 보기</h2>
-<div class=tl><div class=ic>🏠</div><b>집에서 출발</b><span>1월 18일(월) · 리무진 정류장까지 여유 있게</span></div>
-<div class=tl><div class=ic>🚌</div><b>공항 리무진 4100번</b><span>영통역 8번 출구·더마레보호텔 앞 → 인천공항</span></div>
-<div class=tl><div class=ic>🛫</div><b>인천공항</b><span>비행기 출발 3시간 전 도착 목표 · 체크인·수하물·보안검색</span></div>
-<div class=tl class=hot><div class=ic>✈️</div><b>일본 도착</b><span>입국심사·세관 QR → 숙소 체크인 → 가벼운 저녁·동네 산책</span></div>
-<div class=tl><div class=ic>🌸</div><b>1월 19일(화) 핵심 일정</b><span>쇼핑·카페·관광 하루 · 밤에는 셋이 함께 숙소로</span></div>
-<div class=tl><div class=ic>🧳</div><b>1월 20일(수) 귀국</b><span>체크아웃 → 기념품 → 공항 여유 있게 → 인천공항 → 리무진으로 집</span></div>
-<p class=small style="color:#b9cbe8">아직 도시·항공·숙소가 미정이라 틀만 잡아 둔 거예요. 확정되면 이 일정에 자동으로 반영돼요.</p></div>
+${scheduleHTML(c)}
 <div class=card><h2>공항 리무진 — 어디서, 몇 시에 타요?</h2>
 <p><b>4100번</b>이 영통에서 인천공항까지 한 번에 가요. 성인 <b>16,400원</b>, 지정좌석제라 미리 예매할 수 있어요.</p>
 <p><b>타는 곳:</b> 영통역 <b>8번 출구·더마레보호텔(공항버스)</b> 앞 정류장. 망포역에서도 탈 수 있어요(영통 출발 약 5분 뒤).</p>
