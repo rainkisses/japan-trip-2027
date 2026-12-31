@@ -46,16 +46,16 @@ header::before{display:none}#bgArt{position:absolute;right:-10px;bottom:0;width:
 <div id="reviewBar" hidden><span>검수 모드 · 보기 전용</span><button type="button" onclick="exitReview()">나가기</button></div>
 <header><div id="bgArt" aria-hidden="true"></div><h1 id="appTitle">일본 여행 2박 3일</h1><div class="sub">2027년 1월 18일 ~ 20일 · 첫 여행, 안전하게</div><div id="cityChip"></div>
 <div class="people" id="people"></div><p class="small">나는 누구? 사진을 눌러 바꿔요.</p>
-<p class="small" id="sync">동기화 확인 중…</p></header>
+<p class="small" id="sync">동기화 확인 중…</p><p class="small">방 비밀번호는 제안방만이 아니에요. 도시 투표·제안·찬성·체크리스트까지, 셋이 같이 보는 <b>전체 방 열쇠</b>예요.</p></header>
 <nav id="tabs"></nav><main id="app"></main>
-<button id="errBtn" class="btn"></button><button id="report" class="btn">오류·개선 제보</button>
+<button id="errBtn" class="btn"></button><button id="report" class="btn">오류·개선 제보 · 앱 업데이트 요청</button>
 <dialog id="dlg"><h3 id="dlgT"></h3><div id="dlgB"></div><button class="btn" onclick="dlg.close()">닫기</button></dialog>
 <script>
 const SB="https://acekvofdqoiahfjkzpod.supabase.co", KEY="sb_publishable_-jKVjkM4VVPFne9ag7cY7A_B3AbpA-L";
 let errors=[];addEventListener('error',e=>{errors.push(e.message+' '+(e.filename||'')+':'+e.lineno+' '+new Date().toLocaleTimeString());let b=errBtn;b.style.display='block';b.textContent='오류 '+errors.length+'건 · 내용 보기/복사';b.onclick=()=>show('오류 내용','<pre>'+errors.join('\n')+'</pre><button class=btn onclick="navigator.clipboard.writeText(errors.join(\'\\n\'))">복사</button>')});
 function esc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function show(t,h){dlgT.textContent=t;dlgB.innerHTML=h;dlg.showModal()}
-report.onclick=()=>show('오류·개선 제보','<textarea id=rp placeholder="내용을 적어 주세요"></textarea><button class=btn onclick="location.href=\'mailto:blueforest.note@gmail.com?subject=[일본여행앱 제보]&body=\'+encodeURIComponent(rp.value)">메일로 보내기</button>');
+report.onclick=()=>show('오류·개선 제보 · 앱 업데이트 요청','<p class=small>앱이 틀렸거나 불편한 점, 넣어 줬으면 하는 것을 적어 보내 주세요. 신고를 확인해서 앱을 업데이트해 반영해요. 일정이 확정돼도 이 신고로 알려 주면 앱에 넣어 드려요.</p><textarea id=rp placeholder="예: 오사카로 확정했어요 / 이 설명이 어려워요 / 이런 기능을 넣어 주세요"></textarea><button class=btn onclick="location.href=\'mailto:blueforest.note@gmail.com?subject=[일본여행앱 제보]&body=\'+encodeURIComponent(rp.value)">메일로 보내기</button>');
 const cities=[
 {name:'후쿠오카',price:'약 35만~47만원',air:'진에어 등',why:'공항에서 시내가 가깝고 동선이 짧아 첫 여행에 편해요.',airport:'국제선 터미널에는 지하철역이 없어요. 먼저 무료 셔틀버스로 국내선 터미널로 이동한 뒤 지하철을 타면 약 5분이면 하카타예요. 국내선 비행기를 타는 게 아니에요. 돌아올 때는 반대 순서라 셔틀 시간까지 여유를 잡으세요.',spots:'텐진 쇼핑·카페, 하카타역, 캐널시티, 오호리공원, 다자이후(낮 일정)'},
 {name:'오사카',price:'약 31만~40만원',air:'진에어·제주항공 등',why:'쇼핑과 먹거리가 많고 볼거리가 모여 있어요.',airport:'간사이공항에서 난바까지 난카이 라피트 최단 약 34분.',spots:'도톤보리, 신사이바시, 우메다, 오사카성, 유니버설(하루 일정)'},
@@ -69,7 +69,7 @@ function applyReview(){document.getElementById('reviewBar').hidden=!review;docum
 function exitReview(){review=false;history.replaceState(null,'',location.pathname);document.getElementById('report').disabled=false;render();sync()}
 function renderPeople(){document.getElementById('people').innerHTML=PEOPLE.map(([n,img])=>`<button type=button class="person ${n==me?'on':''}" onclick="setMe('${n}')" aria-pressed="${n==me}"><img src="${img}" alt="${n}">${n}${n==me?' ✓':''}</button>`).join('')}
 async function rpc(fn,body){let r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw Error(r.status);return r.json()}
-async function sync(){if(review){syncEl('검수 모드예요. 방 코드 없이 보기만 할 수 있어요.');return}let code=localStorage.code;if(!code){syncEl('아직 우리 방에 연결 안 됐어요. 사용법에서 방을 만들거나 접속하세요.');return}try{let s=await rpc('japan_trip_state',{p_token:code});if(s){syncEl('우리 방 연결됨 · 셋이 실시간으로 같이 봐요');if(JSON.stringify(s)!=JSON.stringify(state)){state=s;save();render()}}}catch(e){syncEl('우리 방 연결을 확인 중이에요. 안 되면 코드가 맞는지 봐 주세요.')}}
+async function sync(){if(review){syncEl('검수 모드예요. 방 코드 없이 보기만 할 수 있어요.');return}let code=localStorage.code;if(!code){syncEl('아직 우리 방에 연결 안 됐어요. 연결 전에는 투표·제안·체크가 이 기기에만 저장돼요. 사용법에서 방을 만들거나 접속하세요.');return}try{let s=await rpc('japan_trip_state',{p_token:code});if(s){syncEl('우리 방 연결됨 · 도시 투표·제안·찬성·체크리스트를 셋이 실시간으로 같이 봐요');if(JSON.stringify(s)!=JSON.stringify(state)){state=s;save();render()}}}catch(e){syncEl('우리 방 연결을 확인 중이에요. 안 되면 코드가 맞는지 봐 주세요.')}}
 function syncEl(t){document.getElementById('sync').textContent=t}
 async function push(kind,payload){if(review)return;let code=localStorage.code;if(!code)return;try{let r=await rpc('japan_trip_apply',{p_token:code,p_actor:me,p_kind:kind,p_payload:payload});if(!r){syncEl('방 코드가 맞지 않아 동기화가 안 됐어요. 사용법에서 다시 접속해 주세요.');return}sync()}catch(e){syncEl('동기화가 잠시 안 됐어요. 이 기기에는 저장됐어요.')}}
 const tabs=['추천','제안방','계획 수립','확정','체크리스트','팁','사용법'];
@@ -77,7 +77,7 @@ function goTab(t){tab=t;render();window.scrollTo({top:0,behavior:'smooth'})}
 function guideSteps(){return `<div class=card><h2>처음이면 이 순서대로 해요</h2><p class=small>여행 계획을 세워 본 적이 없어도 괜찮아요. 한 번에 다 하지 말고, 1번부터 하나씩 눌러서 하면 돼요.</p><div class=steps>
 <button class=step type=button onclick="goTab('추천')"><b>1</b><span><strong>도시 정하기</strong><small>후쿠오카·오사카·도쿄를 보고, 각자 가고 싶은 곳에 투표해요.</small></span><i>›</i></button>
 <button class=step type=button onclick="goTab('확정')"><b>2</b><span><strong>항공·숙소 예약하기</strong><small>도시가 정해지면 비행기표와 숙소를 예약하고, 예약 캡처를 확정 자료함에 올려요.</small></span><i>›</i></button>
-<button class=step type=button onclick="goTab('사용법')"><b>3</b><span><strong>우리 방 만들기</strong><small>한 명이 비밀번호를 만들어 친구 둘에게 알려 주면, 셋이 같은 투표와 제안을 봐요.</small></span><i>›</i></button>
+<button class=step type=button onclick="goTab('사용법')"><b>3</b><span><strong>우리 방 만들기</strong><small>한 명이 비밀번호를 만들어 친구 둘에게 알려 주면, 제안방만이 아니라 도시 투표·찬성·체크리스트까지 셋이 같은 화면을 봐요.</small></span><i>›</i></button>
 <button class=step type=button onclick="goTab('체크리스트')"><b>4</b><span><strong>체크리스트 챙기기</strong><small>여권, 이심, 카드, 현금처럼 출발 전에 준비할 것을 하나씩 체크해요.</small></span><i>›</i></button>
 <button class=step type=button onclick="goTab('계획 수립')"><b>5</b><span><strong>출발하기</strong><small>1월 18일 여정과 공항 리무진 타는 법을 보고, 비행기 출발 3시간 전 공항에 도착해요.</small></span><i>›</i></button>
 </div></div>`}
@@ -101,7 +101,7 @@ function drawBg(){let city=(state.confirmed||{}).city||'';let known=['후쿠오�
 
 function render(){drawBg();renderPeople();tabsEl();let h='';
  if(tab=='추천'){h=guideSteps()+'<div class=card><label>나는 누구?</label><select onchange="setMe(this.value)">'+['민영','유빈','도은'].map(n=>`<option ${n==me?'selected':''}>${n}</option>`).join('')+'</select><p class=small>항공 가격은 2026-12-31 저녁 확인 기준, 수하물 포함 여부는 운임별 확인이 필요해요.</p></div><div class=grid>'+cities.map(c=>{let v=Object.entries(state.votes).filter(([k,x])=>x==c.name).map(([k])=>k);return `<section class=card><h2>${c.name}</h2><p>${c.why}</p><p><b>항공 가격대</b> ${c.price}<br><b>항공사 제안</b> ${c.air}</p><p><b>공항에서</b> ${c.airport}</p><p><b>갈 만한 곳</b> ${c.spots}</p><button class="btn vote ${state.votes[me]==c.name?'on':''}" onclick="vote('${c.name}')">${state.votes[me]==c.name?'투표 취소':'투표하기'}</button> <span>${v.join(' · ')}</span></section>`}).join('')+'</div>'}
- if(tab=='제안방'){h=`<div class=card><h2>제안방</h2><p class=small>셋이 제안을 올리고 찬성해요. 다시 누르면 찬성이 취소돼요.</p>${localStorage.code?'':'<p><b>아직 우리 방에 연결 안 됐어요.</b> 지금 올린 제안은 이 기기에만 보여요. <button class=btn onclick="tab=\'사용법\';render()">방 만들러 가기</button></p>'}<input id=pt placeholder="제안 제목"><textarea id=pb placeholder="내용"></textarea><button class=btn onclick="addP()">제안 올리기</button></div>`+state.proposals.map((p,i)=>`<div class=card><b>${esc(p.title)}</b> <span class=small>${esc(p.by)}</span><p>${esc(p.body)}</p><button class="btn vote ${p.likes.includes(me)?'on':''}" onclick="like(${i})">찬성 ${p.likes.length}</button></div>`).join('')}
+ if(tab=='제안방'){h=`<div class=card><h2>제안방</h2><p class=small>셋이 제안을 올리고 찬성해요. 다시 누르면 찬성이 취소돼요. 방 비밀번호는 제안방만이 아니라 도시 투표·찬성·체크리스트까지 셋이 같이 보는 전체 방 열쇠예요.</p>${localStorage.code?'':'<p><b>아직 우리 방에 연결 안 됐어요.</b> 지금 올린 제안뿐 아니라 투표·체크도 이 기기에만 보여요. 셋이 같이 보려면 방을 만들거나 접속하세요. <button class=btn onclick="tab=\'사용법\';render()">방 만들러 가기</button></p>'}<input id=pt placeholder="제안 제목"><textarea id=pb placeholder="내용"></textarea><button class=btn onclick="addP()">제안 올리기</button></div>`+state.proposals.map((p,i)=>`<div class=card><b>${esc(p.title)}</b> <span class=small>${esc(p.by)}</span><p>${esc(p.body)}</p><button class="btn vote ${p.likes.includes(me)?'on':''}" onclick="like(${i})">찬성 ${p.likes.length}</button></div>`).join('')}
  if(tab=='계획 수립'){let c=state.confirmed||{};let conf=(c.city||c.flight||c.hotel)?`<div class=card><h2>확정된 일정</h2><p>${c.city?'<b>도시</b> '+esc(c.city)+'<br>':''}${c.flight?'<b>항공</b> '+esc(c.flight)+'<br>':''}${c.hotel?'<b>숙소</b> '+esc(c.hotel):''}</p><p class=small>확정 탭에서 바꾸면 여기도 자동으로 바뀌어요.</p></div>`:'';h=conf+`
 <div class=timeline><h2>여정 한눈에 보기</h2>
 <div class=tl><div class=ic>🏠</div><b>집에서 출발</b><span>1월 18일(월) · 리무진 정류장까지 여유 있게</span></div>
@@ -176,14 +176,14 @@ h='<div class=card><h2>체크리스트</h2><p class=small>각자 챙긴 건 자�
  <div class=card><h2>교통카드·안전 팁</h2><ul><li>아이폰 지갑에 Suica를 넣으면 지하철·버스·편의점에서 쓸 수 있어요. 지역마다 이름은 달라도 대부분 서로 통해요.</li><li>밤에는 셋이 함께 다니고, 숙소 주소는 일본어로 저장해 택시 기사에게 보여줄 수 있게 하세요.</li><li>경찰 110, 구급·소방 119. 여권 사진은 폰과 클라우드에 따로 저장하세요.</li><li>호객·무료 안내를 따라가지 말고, 술은 일본에서도 20세부터예요.</li><li>보조배터리는 위탁수하물에 넣지 말고 기내에 들고 타세요.</li></ul>
  <p class=small>출처: 하나카드 트래블로그·트래블월렛 공식 안내 비교(2026-12 확인), 일본 디지털청·세관 안내 정리(2026-12 확인). 수수료·제도는 바뀔 수 있으니 출국 전 앱 공지를 다시 확인하세요.</p></div>`}
  if(tab=='사용법'){h=guideSteps()+`<div class=card><h2>우리 셋만 쓰는 방</h2>
- <p>미리 정해진 코드는 없어요. <b>셋 중 한 명이 방 코드를 직접 만들어</b> 나머지 둘에게 알려 주고, 둘은 그 코드로 접속하면 돼요. 코드를 아는 사람만 제안·투표·체크를 같이 볼 수 있어요.</p>
+ <p>미리 정해진 비밀번호는 없어요. <b>셋 중 한 명이 방 비밀번호를 직접 만들어</b> 나머지 둘에게 알려 주고, 둘은 그 비밀번호로 접속하면 돼요.</p><p><b>이 비밀번호는 제안방만이 아니에요.</b> 도시 투표, 제안 올리기, 찬성, 체크리스트 체크까지 셋이 같이 보는 <b>전체 방 열쇠</b>예요. 같은 비밀번호로 접속한 셋만 서로의 투표·제안·체크를 볼 수 있고, 연결 전에는 각자 폰에만 저장돼요.</p>
  <ol><li>한 명만 <b>방 만들기</b>를 눌러요.</li><li>만든 코드를 카톡 등으로 나머지 둘에게만 보내요.</li><li>나머지 둘은 코드를 넣고 <b>방 접속하기</b>를 눌러요.</li></ol>
  <p><b>코드는 숫자도 되고, 한글도 되고, 영어도 돼요. 10자 이상이면 됩니다.</b> 예: <b>우리셋일본여행2027</b>, <b>민영유빈도은1234</b>처럼 셋만 아는 말로 만드세요.</p><p class=small>코드는 10자 이상으로 길게 만드세요. 생일·전화번호처럼 남이 맞히기 쉬운 건 피하고, 셋만 아는 말로 만드세요. 코드 원문은 서버에 저장되지 않고, 확인용 암호값만 저장돼요.</p>
  <label>방 코드</label><input id=code autocomplete=off autocapitalize=off spellcheck=false value="${esc(localStorage.code||'')}" placeholder="예: 우리끼리만아는긴말">
  <p><button class=btn type=button onclick="makeCode()">코드 자동 만들기</button> <button class=btn type=button onclick="copyCode()">코드 복사</button></p>
  <p><button class=btn type=button onclick="createRoom()">방 만들기</button> <button class=btn type=button onclick="joinRoom()">방 접속하기</button> ${localStorage.code?'<button class=btn type=button onclick="leaveRoom()">연결 끊기</button>':''}</p>
  <p class=small id=roomMsg>${localStorage.code?'이 기기는 우리 방에 연결돼 있어요.':'아직 연결 전이라 이 기기에만 저장돼요.'}</p></div>
- <div class=card><h2>앱 요구사항·신고</h2><p>앱에 넣어 줬으면 하는 것, 불편한 것, 틀린 내용은 아래 <b>오류·개선 제보</b> 버튼으로 신고해 주세요. 신고로 받은 요구사항은 확인해서 앱에 반영해요. 일정이 확정되면 앱이 자동으로 업데이트되니, 새로고침해서 최신 내용을 확인하세요.</p></div><div class=card><h2>아이폰 설치</h2><p>Safari에서 이 페이지를 열고 공유 버튼 → 홈 화면에 추가를 누르세요.</p></div>`}
+ <div class=card><h2>앱 업데이트는 신고로 요청해요</h2><p>앱에 넣어 줬으면 하는 것, 불편한 것, 틀린 내용은 화면 아래 <b>오류·개선 제보 · 앱 업데이트 요청</b> 버튼을 눌러 신고해 주세요.</p><p>신고로 받은 요구사항은 확인해서 <b>앱을 업데이트해 반영</b>해요. 도시·항공·숙소가 확정됐을 때도 신고로 알려 주면 앱 일정에 넣어 드려요. 업데이트된 뒤에는 새로고침하면 최신 내용이 보여요.</p></div><div class=card><h2>아이폰 설치</h2><p>Safari에서 이 페이지를 열고 공유 버튼 → 홈 화면에 추가를 누르세요.</p></div>`}
  app.innerHTML=h;if(tab=='확정')drawCaps();applyReview()}
 function tabsEl(){document.getElementById('tabs').innerHTML=tabs.map(t=>`<button class="${t==tab?'on':''}" onclick="tab='${t}';render()">${t}</button>`).join('')}
 function vote(c){if(review)return;state.votes[me]=state.votes[me]==c?'':c;save();render();push('vote',{city:state.votes[me]})}
