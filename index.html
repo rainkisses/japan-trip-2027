@@ -64,14 +64,14 @@ header::before{display:none}#bgArt{position:absolute;right:-10px;bottom:0;width:
 <div class="people" id="people"></div><p class="small">나는 누구? 사진을 눌러 바꿔요.</p>
 <p class="small" id="sync">동기화 확인 중…</p><p class="small">방 비밀번호는 제안방만이 아니에요. 도시 투표·제안·찬성·체크리스트까지, 셋이 같이 보는 <b>전체 방 열쇠</b>예요.</p></header>
 <nav id="tabs"></nav><main id="app"></main>
-<button id="errBtn" class="btn"></button><button id="report" class="btn">오류·개선 제보 · 앱 업데이트 요청</button>
+<button id="errBtn" class="btn"></button><button id="report" class="btn">오류·개선 신고 · 앱 업데이트 요청</button>
 <dialog id="dlg"><h3 id="dlgT"></h3><div id="dlgB"></div><button class="btn" onclick="dlg.close()">닫기</button></dialog>
 <script>
 const SB="https://acekvofdqoiahfjkzpod.supabase.co", KEY="sb_publishable_-jKVjkM4VVPFne9ag7cY7A_B3AbpA-L";
 let errors=[];addEventListener('error',e=>{errors.push(e.message+' '+(e.filename||'')+':'+e.lineno+' '+new Date().toLocaleTimeString());let b=errBtn;b.style.display='block';b.textContent='오류 '+errors.length+'건 · 내용 보기/복사';b.onclick=()=>show('오류 내용','<pre>'+errors.join('\n')+'</pre><button class=btn onclick="navigator.clipboard.writeText(errors.join(\'\\n\'))">복사</button>')});
 function esc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function show(t,h){dlgT.textContent=t;dlgB.innerHTML=h;dlg.showModal()}
-report.onclick=()=>show('오류·개선 제보 · 앱 업데이트 요청','<p class=small>앱이 틀렸거나 불편한 점, 넣어 줬으면 하는 것을 적어 보내 주세요. 신고를 확인해서 앱을 업데이트해 반영해요. 일정이 확정돼도 이 신고로 알려 주면 앱에 넣어 드려요.</p><textarea id=rp placeholder="예: 오사카로 확정했어요 / 이 설명이 어려워요 / 이런 기능을 넣어 주세요"></textarea><button class=btn onclick="location.href=\'mailto:blueforest.note@gmail.com?subject=[일본여행앱 제보]&body=\'+encodeURIComponent(rp.value)">메일로 보내기</button>');
+report.onclick=()=>show('오류·개선 신고 · 앱 업데이트 요청','<p class=small>앱이 틀렸거나 불편한 점, 넣어 줬으면 하는 것을 적어 보내 주세요. 운영 담당이 확인해서 앱을 업데이트해 반영해요. 일정이 확정돼도 이 신고로 알려 주면 앱에 넣어 드려요.</p><textarea id=rp placeholder="예: 오사카로 확정했어요 / 이 설명이 어려워요 / 이런 기능을 넣어 주세요"></textarea><button class=btn onclick="location.href=\'mailto:blueforest.note@gmail.com?subject=[일본여행앱 제보]&body=\'+encodeURIComponent(rp.value)">오류·개선 신고 보내기</button>');
 const cities=[
 {name:'후쿠오카',price:'약 35만~47만원',air:'진에어 등',why:'공항에서 시내가 가깝고 동선이 짧아 첫 여행에 편해요.',airport:'국제선 터미널에는 지하철역이 없어요. 먼저 무료 셔틀버스로 국내선 터미널로 이동한 뒤 지하철을 타면 약 5분이면 하카타예요. 국내선 비행기를 타는 게 아니에요. 돌아올 때는 반대 순서라 셔틀 시간까지 여유를 잡으세요.',spots:'텐진 쇼핑·카페, 하카타역, 캐널시티, 오호리공원, 다자이후(낮 일정)'},
 {name:'오사카',price:'약 31만~40만원',air:'진에어·제주항공 등',why:'쇼핑과 먹거리가 많고 볼거리가 모여 있어요.',airport:'간사이공항에서 난바까지 난카이 라피트 최단 약 34분.',spots:'도톤보리, 신사이바시, 우메다, 오사카성, 유니버설(하루 일정)'},
@@ -263,7 +263,7 @@ h='<div class=card><h2>체크리스트</h2><p class=small>각자 챙긴 건 자�
  <p><button class=btn type=button onclick="makeCode()">코드 자동 만들기</button> <button class=btn type=button onclick="copyCode()">코드 복사</button></p>
  <p><button class=btn type=button onclick="createRoom()">방 만들기</button> <button class=btn type=button onclick="joinRoom()">방 접속하기</button> ${localStorage.code?'<button class=btn type=button onclick="leaveRoom()">연결 끊기</button>':''}</p>
  <p class=small id=roomMsg>${localStorage.code?'이 기기는 우리 방에 연결돼 있어요.':'아직 연결 전이라 이 기기에만 저장돼요.'}</p></div>
- <div class=card><h2>캡처는 개인용·공유용으로 나눠요</h2><p>확정 자료함에 캡처를 올릴 때 먼저 골라요.</p><ul><li><b>🔒 개인용:</b> 이 폰에만 저장되고, PIN(숫자 4~8자리)을 눌러야 열려요. 처음 올릴 때 PIN을 정해요. 여권 사진처럼 나만 볼 건 개인용으로요. PIN을 잊으면 열 수 없으니 꼭 기억하세요.</li><li><b>👭 공유용:</b> 우리 방에 저장돼서 방 비밀번호로 접속한 셋이 다 봐요. 항공·숙소·리무진 예약 캡처는 공유용으로 올리면 셋이 같이 확인해요.</li></ul><p class=small>개인용 원본은 사진첩에도 남겨 두세요. 브라우저 저장 공간을 지우면 개인용 캡처도 같이 지워질 수 있어요.</p></div><div class=card><h2>앱 업데이트는 신고로 요청해요</h2><p>앱에 넣어 줬으면 하는 것, 불편한 것, 틀린 내용은 화면 아래 <b>오류·개선 제보 · 앱 업데이트 요청</b> 버튼을 눌러 신고해 주세요.</p><p>신고로 받은 요구사항은 확인해서 <b>앱을 업데이트해 반영</b>해요. 도시·항공·숙소가 확정됐을 때도 신고로 알려 주면 앱 일정에 넣어 드려요. 업데이트된 뒤에는 새로고침하면 최신 내용이 보여요.</p></div><div class=card><h2>아이폰 설치</h2><p>Safari에서 이 페이지를 열고 공유 버튼 → 홈 화면에 추가를 누르세요.</p></div>`}
+ <div class=card><h2>캡처는 개인용·공유용으로 나눠요</h2><p>확정 자료함에 캡처를 올릴 때 먼저 골라요.</p><ul><li><b>🔒 개인용:</b> 이 폰에만 저장되고, PIN(숫자 4~8자리)을 눌러야 열려요. 처음 올릴 때 PIN을 정해요. 여권 사진처럼 나만 볼 건 개인용으로요. PIN을 잊으면 열 수 없으니 꼭 기억하세요.</li><li><b>👭 공유용:</b> 우리 방에 저장돼서 방 비밀번호로 접속한 셋이 다 봐요. 항공·숙소·리무진 예약 캡처는 공유용으로 올리면 셋이 같이 확인해요.</li></ul><p class=small>개인용 원본은 사진첩에도 남겨 두세요. 브라우저 저장 공간을 지우면 개인용 캡처도 같이 지워질 수 있어요.</p></div><div class=card><h2>앱 업데이트는 신고로 요청해요</h2><p>앱에 넣어 줬으면 하는 것, 불편한 것, 틀린 내용은 화면 아래 <b>오류·개선 신고 · 앱 업데이트 요청</b> 버튼을 눌러 신고해 주세요.</p><p>운영 담당이 신고 내용을 확인해서 <b>앱을 업데이트해 반영</b>해요. 도시·항공·숙소가 확정됐을 때도 신고로 알려 주면 앱 일정에 넣어 드려요. 업데이트된 뒤에는 새로고침하면 최신 내용이 보여요.</p></div><div class=card><h2>아이폰 설치</h2><p>Safari에서 이 페이지를 열고 공유 버튼 → 홈 화면에 추가를 누르세요.</p></div>`}
  app.innerHTML=h;if(tab=='확정'){drawCaps();drawSharedCaps();drawPinState()}applyReview()}
 function tabsEl(){document.getElementById('tabs').innerHTML=tabs.map(t=>`<button class="${t==tab?'on':''}" onclick="tab='${t}';render()">${t}</button>`).join('')}
 function vote(c){if(review)return;state.votes[me]=state.votes[me]==c?'':c;save();render();push('vote',{city:state.votes[me]})}
