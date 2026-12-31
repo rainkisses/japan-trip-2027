@@ -16,10 +16,35 @@ ul,ol{padding-left:22px}li{margin:8px 0}
 #errBtn{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));background:#d00;color:#fff;display:none;z-index:9}#report{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));background:#263238;color:#fff;z-index:9;box-shadow:0 6px 18px #0003}
 dialog{border:0;border-radius:18px;max-width:min(92vw,560px);padding:20px}img.cap{max-width:100%;border-radius:12px}
 @media(max-width:430px){nav{grid-template-columns:repeat(4,1fr);padding:9px 10px;gap:6px}nav button{font-size:14px;padding:10px 4px}h1{font-size:25px}.people{gap:10px}.person{min-width:78px}.person img{width:70px;height:70px}main{padding:12px 11px 92px}.card{padding:16px 15px;border-radius:18px}table{font-size:13px}th,td{padding:8px 5px}}
+
+.timeline{background:linear-gradient(180deg,#16294d,#10203e);color:#eaf2ff;border-radius:22px;padding:20px 18px;margin:14px 0}
+.timeline h2{margin:0 0 14px}
+.tl{position:relative;padding-left:64px;padding-bottom:18px}
+.tl:before{content:"";position:absolute;left:23px;top:48px;bottom:-2px;border-left:3px dotted #5b7db3}
+.tl:last-child:before{display:none}
+.tl .ic{position:absolute;left:0;top:0;width:48px;height:48px;border-radius:50%;background:#0d1b33;border:2px solid #4d6fa5;display:grid;place-items:center;font-size:22px}
+.tl.hot .ic{background:#7db8ff;border-color:#7db8ff}
+.tl b{display:block;font-size:17px}.tl span{display:block;color:#b9cbe8;font-size:14px;margin-top:2px}
+.chk{border:1px solid #ffe0e8;border-radius:16px;padding:13px 14px;margin:10px 0;background:#fffafc}
+.chk b{font-size:16px}.chk p{margin:5px 0 10px;color:#6b5a61;font-size:14px}
+.who{display:flex;gap:8px;flex-wrap:wrap}
+.who label{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #f0c9d6;border-radius:999px;padding:8px 12px;font-size:14px;min-height:40px}
+.who input{width:20px;height:20px;margin:0;accent-color:#ff5d8f}
+.who label.done{background:#ffe5ec;border-color:#ff5d8f;color:#7a2440}
+.mock{position:relative;border:2px dashed #e8a9bd;border-radius:16px;padding:16px;background:linear-gradient(180deg,#fff,#fff7f9);overflow:hidden}
+.mock:after{content:"임시 예시";position:absolute;right:10px;top:10px;background:#ff5d8f;color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:3px 9px;transform:rotate(3deg)}
+.mock h3{margin:0 0 8px;font-size:17px}.mock .row{display:flex;justify-content:space-between;gap:10px;border-top:1px dashed #f0c9d6;padding:8px 0;font-size:14px}
+.mock .row span{color:#6b5a61}.route{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.route i{font-style:normal;background:#ffe5ec;border-radius:999px;padding:6px 10px;font-weight:700;font-size:13px}
+.route em{font-style:normal;color:#ff5d8f;font-weight:900}
+details{margin:10px 0}summary{font-weight:800;cursor:pointer;padding:10px 0}
+header::before{display:none}#bgArt{position:absolute;right:-10px;bottom:0;width:320px;max-width:78vw;opacity:.9;pointer-events:none;z-index:0}
+#bgArt svg{display:block;width:100%;height:auto}
+.cityChip{display:inline-block;background:#fff;border:1px solid #ffb3c6;color:#a4133c;font-weight:800;border-radius:999px;padding:4px 12px;margin-top:8px;font-size:13px}
 #reviewBar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:#263238;color:#fff;font-weight:800}#reviewBar[hidden]{display:none}#reviewBar button{border:0;border-radius:999px;padding:9px 14px;background:#fff;color:#263238;font-weight:800;min-height:40px}button:disabled,input:disabled,textarea:disabled,select:disabled{opacity:.48;cursor:not-allowed}
 </style></head><body>
 <div id="reviewBar" hidden><span>검수 모드 · 보기 전용</span><button type="button" onclick="exitReview()">나가기</button></div>
-<header><h1 id="appTitle">일본 여행 2박 3일</h1><div class="sub">2027년 1월 18일 ~ 20일 · 첫 여행, 안전하게</div>
+<header><div id="bgArt" aria-hidden="true"></div><h1 id="appTitle">일본 여행 2박 3일</h1><div class="sub">2027년 1월 18일 ~ 20일 · 첫 여행, 안전하게</div><div id="cityChip"></div>
 <div class="people" id="people"></div><p class="small">나는 누구? 사진을 눌러 바꿔요.</p>
 <p class="small" id="sync">동기화 확인 중…</p></header>
 <nav id="tabs"></nav><main id="app"></main>
@@ -57,13 +82,85 @@ function guideSteps(){return `<div class=card><h2>처음이면 이 순서대로 
 <button class=step type=button onclick="goTab('계획 수립')"><b>5</b><span><strong>출발하기</strong><small>1월 18일 여정과 공항 리무진 타는 법을 보고, 비행기 출발 3시간 전 공항에 도착해요.</small></span><i>›</i></button>
 </div></div>`}
 
-function render(){renderPeople();tabsEl();let h='';
+
+function bgSVG(city){
+ const sun='<circle cx="252" cy="52" r="34" fill="#e63950" opacity=".8"/>';
+ if(city=='후쿠오카')return `<svg viewBox="0 0 340 190">${sun}<path d="M0 168 Q60 156 120 166 T340 162 V190 H0Z" fill="#7fb3d5" opacity=".7"/><path d="M150 168 L172 42 L194 168Z" fill="#5b7fa6"/><path d="M158 120 L186 120 L190 168 L154 168Z" fill="#8fb0d1"/><rect x="166" y="30" width="12" height="16" fill="#e63950"/><g><rect x="36" y="128" width="74" height="40" rx="4" fill="#fff3e0" stroke="#c97b4a"/><path d="M30 128 L73 108 L116 128Z" fill="#c73e5a"/><rect x="48" y="142" width="50" height="4" fill="#c97b4a"/><circle cx="58" cy="120" r="6" fill="#ffb703"/><circle cx="88" cy="120" r="6" fill="#ffb703"/></g><g fill="#ff8fab"><circle cx="262" cy="120" r="7"/><circle cx="288" cy="104" r="5"/><circle cx="306" cy="128" r="6"/></g></svg>`;
+ if(city=='오사카')return `<svg viewBox="0 0 340 190">${sun}<g><path d="M118 168 L132 96 L212 96 L226 168Z" fill="#dfe7ee"/><path d="M124 96 L220 96 L206 76 L138 76Z" fill="#3e6b6f"/><path d="M140 76 L204 76 L192 58 L152 58Z" fill="#4d858a"/><path d="M154 58 L190 58 L180 42 L164 42Z" fill="#3e6b6f"/><rect x="169" y="28" width="6" height="16" fill="#f4c542"/><g fill="#7a8b99"><rect x="150" y="112" width="12" height="16"/><rect x="182" y="112" width="12" height="16"/><rect x="166" y="138" width="12" height="30"/></g></g><path d="M0 176 Q80 166 170 174 T340 172 V190 H0Z" fill="#a8c6a2" opacity=".8"/><g fill="#ff8fab"><circle cx="52" cy="132" r="16"/><circle cx="82" cy="144" r="12"/><circle cx="272" cy="136" r="15"/><circle cx="300" cy="148" r="11"/></g><rect x="48" y="144" width="7" height="30" fill="#7a4a35"/><rect x="268" y="148" width="7" height="26" fill="#7a4a35"/></svg>`;
+ if(city=='도쿄')return `<svg viewBox="0 0 340 190">${sun}<path d="M196 168 L262 84 L328 168Z" fill="#7d8fc4" opacity=".65"/><path d="M238 112 L262 84 L286 112 L272 104 L262 114 L252 104Z" fill="#fff"/><g stroke="#e63950" stroke-width="7" fill="none"><path d="M92 168 L122 52 L152 168"/><path d="M104 128 L140 128"/><path d="M112 96 L132 96"/></g><rect x="118" y="34" width="8" height="22" fill="#e63950"/><g stroke="#5b7fa6" stroke-width="5" fill="none"><path d="M178 168 L192 66 L206 168"/><path d="M184 118 L200 118"/></g><path d="M0 178 H340 V190 H0Z" fill="#c9d4e8"/><g fill="#ff8fab"><circle cx="40" cy="140" r="6"/><circle cx="66" cy="126" r="5"/><circle cx="316" cy="66" r="5"/></g></svg>`;
+ return `<svg viewBox="0 0 340 190">${sun}<g fill="#f6c9d4" stroke="#d96c85" stroke-width="2" stroke-linejoin="round">
+ <path d="M252 18 L292 10 L306 34 L286 58 L258 54 L244 34Z"/>
+ <path d="M258 62 L238 84 L214 96 L196 118 L168 128 L140 118 L118 128 L96 116 L104 96 L132 92 L156 78 L186 82 L210 66 L236 52Z"/>
+ <path d="M104 132 L132 128 L140 142 L116 150 L100 144Z"/>
+ <path d="M72 138 L96 132 L100 156 L82 176 L62 164 L60 146Z"/>
+ <circle cx="44" cy="182" r="5"/><circle cx="28" cy="186" r="4"/></g>
+ <g fill="#c73e5a"><circle cx="172" cy="112" r="4"/><circle cx="206" cy="88" r="4"/><circle cx="84" cy="152" r="4"/></g>
+ <g fill="#ff8fab"><circle cx="52" cy="52" r="6"/><circle cx="82" cy="36" r="5"/><circle cx="112" cy="58" r="5"/></g></svg>`;
+}
+function drawBg(){let city=(state.confirmed||{}).city||'';let known=['후쿠오카','오사카','도쿄'].includes(city)?city:'';document.getElementById('bgArt').innerHTML=bgSVG(known);document.getElementById('cityChip').innerHTML=known?`<span class=cityChip>확정 도시 · ${known}</span>`:'<span class=cityChip>도시 정하는 중</span>'}
+
+function render(){drawBg();renderPeople();tabsEl();let h='';
  if(tab=='추천'){h=guideSteps()+'<div class=card><label>나는 누구?</label><select onchange="setMe(this.value)">'+['민영','유빈','도은'].map(n=>`<option ${n==me?'selected':''}>${n}</option>`).join('')+'</select><p class=small>항공 가격은 2026-12-31 저녁 확인 기준, 수하물 포함 여부는 운임별 확인이 필요해요.</p></div><div class=grid>'+cities.map(c=>{let v=Object.entries(state.votes).filter(([k,x])=>x==c.name).map(([k])=>k);return `<section class=card><h2>${c.name}</h2><p>${c.why}</p><p><b>항공 가격대</b> ${c.price}<br><b>항공사 제안</b> ${c.air}</p><p><b>공항에서</b> ${c.airport}</p><p><b>갈 만한 곳</b> ${c.spots}</p><button class="btn vote ${state.votes[me]==c.name?'on':''}" onclick="vote('${c.name}')">${state.votes[me]==c.name?'투표 취소':'투표하기'}</button> <span>${v.join(' · ')}</span></section>`}).join('')+'</div>'}
  if(tab=='제안방'){h=`<div class=card><h2>제안방</h2><p class=small>셋이 제안을 올리고 찬성해요. 다시 누르면 찬성이 취소돼요.</p>${localStorage.code?'':'<p><b>아직 우리 방에 연결 안 됐어요.</b> 지금 올린 제안은 이 기기에만 보여요. <button class=btn onclick="tab=\'사용법\';render()">방 만들러 가기</button></p>'}<input id=pt placeholder="제안 제목"><textarea id=pb placeholder="내용"></textarea><button class=btn onclick="addP()">제안 올리기</button></div>`+state.proposals.map((p,i)=>`<div class=card><b>${esc(p.title)}</b> <span class=small>${esc(p.by)}</span><p>${esc(p.body)}</p><button class="btn vote ${p.likes.includes(me)?'on':''}" onclick="like(${i})">찬성 ${p.likes.length}</button></div>`).join('')}
- if(tab=='계획 수립'){let c=state.confirmed||{};let conf=(c.city||c.flight||c.hotel)?`<div class=card><h2>확정된 일정</h2><p>${c.city?'<b>도시</b> '+esc(c.city)+'<br>':''}${c.flight?'<b>항공</b> '+esc(c.flight)+'<br>':''}${c.hotel?'<b>숙소</b> '+esc(c.hotel):''}</p><p class=small>확정 탭에서 바꾸면 여기도 자동으로 바뀌어요.</p></div>`:'';h=conf+`<div class=card><h2>여정 틀</h2><ol><li><b>1월 18일(월) 출발일</b> — 공항 리무진 → 인천공항 → 일본 도착 → 숙소 체크인 → 가벼운 저녁·동네 산책</li><li><b>1월 19일(화)</b> — 핵심 일정 하루(쇼핑·카페·관광), 밤에는 셋이 함께 숙소로</li><li><b>1월 20일(수)</b> — 체크아웃 → 기념품 → 공항 여유 있게 도착 → 귀국</li></ol><p class=small>아직 도시·항공·숙소가 미정이라 틀만 잡아 둔 거예요. 확정되면 이 일정에 자동으로 반영돼요.</p></div><div class=card><h2>공항 리무진 타는 법</h2><ul><li>수원·영통에서 인천공항행 리무진 버스를 타는 방법이 편해요. 정류장과 시간표는 출발 전에 꼭 다시 확인하세요(확인 필요).</li><li>예약은 버스 회사 앱·홈페이지나 정류장 안내에서 미리 하는 게 안전해요. 새벽·이른 아침 편은 빨리 찰 수 있어요.</li><li>비행기 출발 3시간 전 공항 도착을 목표로, 리무진은 그보다 여유 있게 잡으세요.</li><li>돌아오는 날도 공항에서 수원행 리무진 시간을 미리 봐 두세요.</li></ul></div><div class=card><h2>계획 순서</h2><ol><li>도시 투표로 한 지역 정하기</li><li>항공권 시간·수하물 확인 후 예약</li><li>역 가까운 숙소 예약, 미성년 숙박 동의서 필요 여부 호텔에 문의</li><li>예산 나누기와 비상 연락 정하기</li></ol></div>`}
- if(tab=='확정'){let c=state.confirmed||{};h=`<div class=card><h2>확정 입력</h2><p class=small>여기에 적으면 계획 수립 일정에 자동으로 반영돼요. 확정되면 앱도 자동으로 업데이트돼요(새로고침하면 최신 내용).</p><label>도시</label><input id=cfCity value="${esc(c.city||'')}" placeholder="예: 후쿠오카"><label>항공</label><input id=cfFlight value="${esc(c.flight||'')}" placeholder="예: 1/18 진에어 인천 출발"><label>숙소</label><input id=cfHotel value="${esc(c.hotel||'')}" placeholder="예: 하카타역 근처 호텔"><button class=btn onclick="saveConfirmed()">확정 저장</button></div><div class=card><h2>확정 자료함</h2><p class=small>예약 캡처 사진·PDF를 올려 두세요. 이 기기에 저장돼요.</p><input type=file accept="image/*,.pdf" onchange="cap(this)"><div id=caps></div></div>`}
- if(tab=='체크리스트'){let items=['여권 유효기간·여권 사진 저장','Visit Japan Web 등록·QR 캡처','항공권·숙소 예약 캡처 저장','호텔 보호자 동의서 필요 여부 문의','여행자보험 가입','이심(eSIM) 설치·아이폰 지원 확인','트래블카드 발급·엔화 충전','현금 1인 1만~2만 엔 나누기','숙소 주소 일본어로 저장','경찰 110·구급 119 저장','비상연락·부모님 연락 시간 정하기','보조배터리 기내 반입(위탁 금지)','충전기·변환 플러그(일본 110V)','상비약·개인 약','짐 무게·수하물 규정 확인','밤에는 셋이 함께 이동 약속'];h='<div class=card><h2>체크리스트</h2><p class=small>챙긴 건 체크하세요. 셋이 같이 봐요.</p>'+items.map((x,i)=>`<label style="display:block"><input type=checkbox style="width:auto" ${state.checks[i]?'checked':''} onchange="chk(${i},this.checked)"> ${x}</label>`).join('')+'</div>'}
-
+ if(tab=='계획 수립'){let c=state.confirmed||{};let conf=(c.city||c.flight||c.hotel)?`<div class=card><h2>확정된 일정</h2><p>${c.city?'<b>도시</b> '+esc(c.city)+'<br>':''}${c.flight?'<b>항공</b> '+esc(c.flight)+'<br>':''}${c.hotel?'<b>숙소</b> '+esc(c.hotel):''}</p><p class=small>확정 탭에서 바꾸면 여기도 자동으로 바뀌어요.</p></div>`:'';h=conf+`
+<div class=timeline><h2>여정 한눈에 보기</h2>
+<div class=tl><div class=ic>🏠</div><b>집에서 출발</b><span>1월 18일(월) · 리무진 정류장까지 여유 있게</span></div>
+<div class=tl><div class=ic>🚌</div><b>공항 리무진 4100번</b><span>영통역 8번 출구·더마레보호텔 앞 → 인천공항</span></div>
+<div class=tl><div class=ic>🛫</div><b>인천공항</b><span>비행기 출발 3시간 전 도착 목표 · 체크인·수하물·보안검색</span></div>
+<div class=tl class=hot><div class=ic>✈️</div><b>일본 도착</b><span>입국심사·세관 QR → 숙소 체크인 → 가벼운 저녁·동네 산책</span></div>
+<div class=tl><div class=ic>🌸</div><b>1월 19일(화) 핵심 일정</b><span>쇼핑·카페·관광 하루 · 밤에는 셋이 함께 숙소로</span></div>
+<div class=tl><div class=ic>🧳</div><b>1월 20일(수) 귀국</b><span>체크아웃 → 기념품 → 공항 여유 있게 → 인천공항 → 리무진으로 집</span></div>
+<p class=small style="color:#b9cbe8">아직 도시·항공·숙소가 미정이라 틀만 잡아 둔 거예요. 확정되면 이 일정에 자동으로 반영돼요.</p></div>
+<div class=card><h2>공항 리무진 — 어디서, 몇 시에 타요?</h2>
+<p><b>4100번</b>이 영통에서 인천공항까지 한 번에 가요. 성인 <b>16,400원</b>, 지정좌석제라 미리 예매할 수 있어요.</p>
+<p><b>타는 곳:</b> 영통역 <b>8번 출구·더마레보호텔(공항버스)</b> 앞 정류장. 망포역에서도 탈 수 있어요(영통 출발 약 5분 뒤).</p>
+<div class=route><i>영통역 8번 출구</i><em>›</em><i>망포역</i><em>›</em><i>래미안영통마크원1단지</i><em>›</em><i>수원터미널</i><em>›</em><i>수원역</i><em>›</em><i>서수원터미널</i><em>›</em><i>인천공항 T1·T2</i></div>
+<p><b>영통 출발 시간</b> (첫차 04:20 · 막차 20:10, 하루 37회)</p>
+<table><tr><th>시간대</th><th>출발</th></tr>
+<tr><td>04시</td><td>20 · 40분</td></tr><tr><td>05시</td><td>00 · 10 · 30 · 50분</td></tr>
+<tr><td>06시</td><td>10 · 40분</td></tr><tr><td>07시</td><td>05 · 30 · 55분</td></tr>
+<tr><td>08시</td><td>20 · 45분</td></tr><tr><td>09시</td><td>10 · 35 · 55분</td></tr>
+<tr><td>10시</td><td>15 · 30 · 50분</td></tr><tr><td>11시</td><td>10 · 40분</td></tr>
+<tr><td>12시</td><td>10 · 30분</td></tr><tr><td>13시</td><td>00 · 30분</td></tr>
+<tr><td>14시</td><td>00 · 20분</td></tr><tr><td>15시</td><td>00 · 20 · 50분</td></tr>
+<tr><td>16·17시</td><td>20 · 50분</td></tr><tr><td>18·19·20시</td><td>10분</td></tr></table>
+<p class=small>예: 07시 30분 = 오전 7시 30분 출발. 비행기 출발 3시간 전 공항 도착을 목표로, 그보다 여유 있는 차를 고르세요. 도로 사정에 따라 늦어질 수 있어요.</p>
+<details><summary>돌아오는 날 — 인천공항에서 타는 곳·시간</summary>
+<p><b>제1터미널(T1)</b> 1층 <b>8A-3</b> 승차장, 첫차 06:35 · 막차 23:10<br>
+<b>제2터미널(T2)</b> 교통센터 지하 1층 <b>36번</b> 승차홈, 첫차 06:15 · 막차 22:50</p>
+<p>내리는 곳 순서: 서수원터미널 → 수원역 → 수원터미널 → 영통아이파크캐슬2단지 → 망포 → 영통역 8번 출구. 공항 매표소·무인발권기에서도 표를 살 수 있어요.</p></details>
+<details><summary>예약하는 법 (버스타고)</summary>
+<ol><li>버스타고(bustago.or.kr) 앱이나 홈페이지 열기</li>
+<li>출발 <b>영통역8번출구.더마레보호텔</b>, 도착 <b>인천공항</b> 검색</li>
+<li>날짜 1월 18일, 시간 고르고 좌석 3개 예매</li>
+<li>예매 화면 캡처해서 확정 자료함에 올리기</li></ol>
+<p class=small>새벽·주말 편은 빨리 찰 수 있어요. 돌아오는 편은 비행기 도착 뒤 입국·짐 찾는 시간을 넉넉히 잡고 예매하세요.</p></details>
+<p class=small>출처: 경기공항리무진 4100번 운행 안내 정리(2026-12-20 확인). 시간·요금은 바뀔 수 있으니 예매할 때 버스타고에서 다시 확인하세요. <a href="https://airportbus.infoyul.com/4100%eb%b2%88-%ec%9d%b8%ec%b2%9c%ea%b3%b5%ed%95%ad-%eb%a6%ac%eb%ac%b4%ec%a7%84-%eb%b2%84%ec%8a%a4-%ec%8b%9c%ea%b0%84%ed%91%9c%c2%b7%ec%9a%94%ea%b8%88-%ec%88%98%ec%9b%90%c2%b7%ec%98%81%ed%86%b5/" target=_blank rel=noopener>시간표 자세히 보기</a></p></div>
+<div class=card><h2>계획 순서</h2><ol><li>도시 투표로 한 지역 정하기</li><li>항공권 시간·수하물 확인 후 예약</li><li>역 가까운 숙소 예약, 미성년 숙박 동의서 필요 여부 호텔에 문의</li><li>예산 나누기와 비상 연락 정하기</li></ol></div>`}
+ if(tab=='확정'){let c=state.confirmed||{};h=`<div class=card><h2>확정 입력</h2><p class=small>여기에 적으면 계획 수립 일정에 자동으로 반영돼요. 확정되면 앱도 자동으로 업데이트돼요(새로고침하면 최신 내용).</p><label>도시</label><input id=cfCity value="${esc(c.city||'')}" placeholder="예: 후쿠오카"><label>항공</label><input id=cfFlight value="${esc(c.flight||'')}" placeholder="예: 1/18 진에어 인천 출발"><label>숙소</label><input id=cfHotel value="${esc(c.hotel||'')}" placeholder="예: 하카타역 근처 호텔"><button class=btn onclick="saveConfirmed()">확정 저장</button></div><div class=card><h2>확정 자료함</h2><p class=small>예약 캡처 사진·PDF를 올려 두세요. 이 기기에 저장돼요.</p><input type=file accept="image/*,.pdf" onchange="cap(this)"><div id=caps></div></div><div class=card><h2>캡처 예시 (임시)</h2><p class=small>아직 예약 전이라 예시로 만들어 둔 거예요. 예약하면 진짜 캡처를 위에 올려 주세요.</p><div class=grid>
+<div class=mock><h3>✈️ 항공 예약 캡처 예시</h3><div class=row><span>가는 편</span><b>1/18 인천 출발</b></div><div class=row><span>오는 편</span><b>1/20 일본 출발</b></div><div class=row><span>승객</span><b>민영 · 유빈 · 도은</b></div><div class=row><span>수하물</span><b>위탁 포함 여부 확인</b></div></div>
+<div class=mock><h3>🏨 숙소 예약 캡처 예시</h3><div class=row><span>체크인</span><b>1/18</b></div><div class=row><span>체크아웃</span><b>1/20</b></div><div class=row><span>주소</span><b>일본어 주소 저장</b></div><div class=row><span>동의서</span><b>호텔 문의 여부</b></div></div>
+<div class=mock><h3>🚌 리무진 예매 캡처 예시</h3><div class=row><span>노선</span><b>4100번</b></div><div class=row><span>타는 곳</span><b>영통역 8번 출구</b></div><div class=row><span>날짜</span><b>1/18</b></div><div class=row><span>좌석</span><b>3석</b></div></div>
+</div></div>`}
+ if(tab=='체크리스트'){let items=[
+['여권 유효기간·여권 사진 저장','여권 만료일이 여행 뒤에도 넉넉한지 보고, 여권 사진 페이지를 찍어 폰과 클라우드에 따로 저장해요. 잃어버렸을 때 큰 도움이 돼요.'],
+['Visit Japan Web 등록·QR 캡처','출발 전에 공식 사이트에서 입국심사·세관신고를 등록하고 QR을 캡처해요. 공항 와이파이가 안 돼도 보여줄 수 있게요. 수수료 받는 대행 사이트는 쓰지 마세요.'],
+['항공권·숙소 예약 캡처 저장','예약 확정 화면을 캡처해 확정 자료함에 올려요. 예약 번호가 보이는 화면으로요.'],
+['호텔 보호자 동의서 필요 여부 문의','미성년자만 묵을 때 보호자 동의서를 요구하는 호텔이 있어요. 예약 전에 호텔에 메일로 물어보고 답을 캡처해 두세요.'],
+['여행자보험 가입','병원·분실·항공 지연에 대비해요. 보험 증권과 긴급 연락처를 캡처해 셋이 공유해요.'],
+['이심(eSIM) 설치·아이폰 지원 확인','출국 전에 QR로 설치하고, 켜는 건 일본 도착 후예요. 아이폰 설정에서 eSIM 지원과 잠금 해제를 먼저 확인하세요.'],
+['트래블카드 발급·엔화 충전','카드가 도착하는 데 며칠 걸릴 수 있어요. 미리 신청하고, 엔화를 충전한 뒤 일본에서 쓸 수 있게 설정을 켜 두세요.'],
+['현금 1인 1만~2만 엔 나누기','작은 식당·자판기·코인락커는 현금만 될 때가 있어요. 한 사람 지갑에 몰지 말고 셋이 나눠 들고, 큰 지폐만 들고 다니지 마세요.'],
+['숙소 주소 일본어로 저장','택시 기사나 길 묻는 사람에게 보여줄 수 있게 일본어 주소를 메모와 캡처로 저장해요.'],
+['경찰 110·구급 119 저장','일본 경찰은 110, 구급·소방은 119예요. 폰 연락처와 잠금화면 메모에 넣어 두세요.'],
+['비상연락·부모님 연락 시간 정하기','하루 한 번 언제 연락할지, 연락이 안 되면 어떻게 할지 미리 정해요. 숙소 이름과 주소도 부모님께 알려 두세요.'],
+['보조배터리 기내 반입(위탁 금지)','보조배터리는 부치는 짐에 넣으면 안 돼요. 기내 가방에 넣고, 용량 표시가 보이는 제품으로 챙기세요.'],
+['충전기·변환 플러그(일본 110V)','일본 콘센트는 110V에 모양도 달라요. 돼지코 변환 플러그와 충전 케이블을 각자 챙기세요.'],
+['상비약·개인 약','해열제·소화제·밴드와 평소 먹는 약을 기내 가방에 넣어요. 처방약은 처방전 사진도 같이요.'],
+['짐 무게·수하물 규정 확인','항공사마다 위탁 무게와 기내 반입 기준이 달라요. 예약 화면에서 확인하고, 집에서 미리 무게를 재 보세요.'],
+['밤에는 셋이 함께 이동 약속','밤에는 혼자 다니지 않고 셋이 같이 움직여요. 호객이나 무료 안내를 따라가지 않기로 약속해요.']];
+let off={'민영':0,'유빈':16,'도은':32};
+h='<div class=card><h2>체크리스트</h2><p class=small>각자 챙긴 건 자기 이름에 체크하세요. 셋 다 체크되면 준비 끝이에요.</p>'+items.map((x,i)=>`<div class=chk><b>${i+1}. ${x[0]}</b><p>${x[1]}</p><div class=who>${['민영','유빈','도은'].map(n=>`<label class="${state.checks[off[n]+i]?'done':''}"><input type=checkbox ${state.checks[off[n]+i]?'checked':''} onchange="chk(${off[n]+i},this.checked)"> ${n}${state.checks[off[n]+i]?' ✓':''}</label>`).join('')}</div></div>`).join('')+'</div>'}
  if(tab=='팁'){h=`<div class=card><h2>돈·카드 — 트래블로그 vs 트래블월렛</h2>
  <table style="width:100%;border-collapse:collapse"><tr><th></th><th>트래블로그</th><th>트래블월렛</th></tr>
  <tr><td>브랜드</td><td>Mastercard</td><td>VISA</td></tr>
@@ -92,7 +189,7 @@ function tabsEl(){document.getElementById('tabs').innerHTML=tabs.map(t=>`<button
 function vote(c){if(review)return;state.votes[me]=state.votes[me]==c?'':c;save();render();push('vote',{city:state.votes[me]})}
 function addP(){if(review)return;let t=pt.value.trim(),b=pb.value;if(!t)return;state.proposals.unshift({title:t,body:b,by:me,likes:[]});save();render();push('proposal',{title:t,body:b})}
 function like(i){if(review)return;let p=state.proposals[i];p.likes=p.likes.includes(me)?p.likes.filter(x=>x!=me):[...p.likes,me];save();render();push('like',{index:i})}
-function saveConfirmed(){if(review)return;state.confirmed={city:cfCity.value.trim(),flight:cfFlight.value.trim(),hotel:cfHotel.value.trim()};save();render();alert('확정 저장됐어요. 계획 수립 일정에 반영됐어요.')}function chk(i,v){if(review)return;state.checks[i]=v;save();push('check',{index:i,value:v})}
+function saveConfirmed(){if(review)return;state.confirmed={city:cfCity.value.trim(),flight:cfFlight.value.trim(),hotel:cfHotel.value.trim()};save();render();alert('확정 저장됐어요. 계획 수립 일정에 반영됐어요.')}function chk(i,v){if(review)return;state.checks[i]=v;save();render();push('check',{index:i,value:v})}
 function cap(inp){if(review)return;let f=inp.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{let a=JSON.parse(localStorage.caps||'[]');a.push({name:f.name,data:r.result});localStorage.caps=JSON.stringify(a);drawCaps()};r.readAsDataURL(f)}
 function drawCaps(){let a=JSON.parse(localStorage.caps||'[]');caps.innerHTML=a.map((x,i)=>`<div><p>${x.name} <button class=btn onclick="delCap(${i})">삭제</button></p>${x.data.startsWith('data:image')?`<img class=cap src="${x.data}">`:''}</div>`).join('')}
 function delCap(i){if(review)return;let a=JSON.parse(localStorage.caps||'[]');a.splice(i,1);localStorage.caps=JSON.stringify(a);drawCaps()}
