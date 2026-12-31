@@ -1,23 +1,158 @@
--- Supabase SQL Editor에서 1회 실행. <공유코드>를 셋이 정한 코드로 바꿔 실행하세요. 원문은 저장소에 넣지 마세요.
-create table if not exists public.japan_trip_state(id int primary key,state jsonb not null default '{"votes":{},"proposals":[],"checks":{}}');
-insert into public.japan_trip_state(id) values(1) on conflict(id) do nothing;
-create table if not exists public.japan_trip_secrets(id int primary key,token_hash text not null);
-insert into public.japan_trip_secrets(id,token_hash) values(1,encode(extensions.digest('<공유코드>','sha256'),'hex')) on conflict(id) do update set token_hash=excluded.token_hash;
-alter table public.japan_trip_state enable row level security;
-alter table public.japan_trip_secrets enable row level security;
-revoke all on public.japan_trip_state,public.japan_trip_secrets from anon,authenticated;
-create or replace function public.japan_trip_state(p_token text) returns jsonb language plpgsql security definer set search_path=public as $$
-begin if not exists(select 1 from japan_trip_secrets where token_hash=encode(extensions.digest(trim(p_token),'sha256'),'hex')) then return null; end if;
-return (select state from japan_trip_state where id=1); end $$;
-create or replace function public.japan_trip_apply(p_token text,p_actor text,p_kind text,p_payload jsonb) returns jsonb language plpgsql security definer set search_path=public as $$
-declare s jsonb; idx int; likes jsonb;
-begin if not exists(select 1 from japan_trip_secrets where token_hash=encode(extensions.digest(trim(p_token),'sha256'),'hex')) then return null; end if;
-select state into s from japan_trip_state where id=1 for update;
-if p_kind='vote' then s=jsonb_set(s,array['votes',p_actor],to_jsonb(p_payload->>'city'));
-elsif p_kind='proposal' then s=jsonb_set(s,'{proposals}',jsonb_build_array(jsonb_build_object('title',p_payload->>'title','body',p_payload->>'body','by',p_actor,'likes','[]'::jsonb))||(s->'proposals'));
-elsif p_kind='check' then s=jsonb_set(s,array['checks',p_payload->>'index'],p_payload->'value');
-elsif p_kind='like' then idx=(p_payload->>'index')::int; likes=s->'proposals'->idx->'likes';
- if likes ? p_actor then likes=(select coalesce(jsonb_agg(x),'[]') from jsonb_array_elements_text(likes)x where x<>p_actor); else likes=likes||to_jsonb(p_actor); end if;
- s=jsonb_set(s,array['proposals',idx::text,'likes'],likes); end if;
-update japan_trip_state set state=s where id=1; return s; end $$;
-grant execute on function public.japan_trip_state(text),public.japan_trip_apply(text,text,text,jsonb) to anon;
+-- Supabase SQL Editor에서 1회 실행하세요.
+-- 미리 정해진 공유 코드는 없습니다. 셋 중 한 명이 앱에서 방 코드를 직접 만들면
+-- 그때 코드 원문이 아니라 SHA-256 해시만 아래 표에 등록되고, 나머지는 같은 코드로 접속합니다.
+-- 기존 japan_trip_state / japan_trip_secrets 단일 방 표는 건드리지 않습니다.
+
+create extension if not exists pgcrypto with schema extensions;
+
+create table if not exists public.japan_trip_rooms (
+  token_hash text primary key,
+  state jsonb not null default '{"votes":{},"proposals":[],"checks":{}}'::jsonb,
+  created_at timestamptz not null default now()
+);
+
+alter table public.japan_trip_rooms enable row level security;
+revoke all on public.japan_trip_rooms from anon, authenticated;
+
+-- 방 만들기: 처음 보는 코드 해시면 새 방을 만들고 'created',
+-- 이미 있는 코드면 덮어쓰지 않고 'exists'를 돌려줍니다.
+create or replace function public.japan_trip_create(p_token text, p_state jsonb)
+returns text
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  h text;
+  inserted int;
+begin
+  if p_token is null or length(trim(p_token)) < 10 or length(trim(p_token)) > 200 then
+    return 'invalid';
+  end if;
+  if p_state is null
+     or jsonb_typeof(p_state) <> 'object'
+     or jsonb_typeof(p_state -> 'votes') <> 'object'
+     or jsonb_typeof(p_state -> 'proposals') <> 'array'
+     or jsonb_typeof(p_state -> 'checks') <> 'object'
+     or octet_length(p_state::text) > 200000 then
+    return 'invalid';
+  end if;
+
+  h := encode(extensions.digest(trim(p_token), 'sha256'), 'hex');
+  insert into public.japan_trip_rooms (token_hash, state)
+  values (h, p_state)
+  on conflict (token_hash) do nothing;
+  get diagnostics inserted = row_count;
+  return case when inserted = 1 then 'created' else 'exists' end;
+end $$;
+
+-- 방 접속/조회: 코드 해시가 등록된 방이 있을 때만 상태를 돌려줍니다.
+create or replace function public.japan_trip_state(p_token text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if p_token is null or length(trim(p_token)) < 10 then
+    return null;
+  end if;
+  return (
+    select state
+    from public.japan_trip_rooms
+    where token_hash = encode(extensions.digest(trim(p_token), 'sha256'), 'hex')
+  );
+end $$;
+
+-- 제안·투표·체크 반영: 등록된 방 코드일 때만 동작합니다.
+create or replace function public.japan_trip_apply(p_token text, p_actor text, p_kind text, p_payload jsonb)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  h text;
+  s jsonb;
+  idx int;
+  likes jsonb;
+begin
+  if p_token is null or length(trim(p_token)) < 10 then
+    return null;
+  end if;
+  if p_actor not in ('민영', '유빈', '도은') then
+    return null;
+  end if;
+  if p_payload is null or octet_length(p_payload::text) > 20000 then
+    return null;
+  end if;
+
+  h := encode(extensions.digest(trim(p_token), 'sha256'), 'hex');
+  select state into s
+  from public.japan_trip_rooms
+  where token_hash = h
+  for update;
+  if not found then
+    return null;
+  end if;
+
+  if p_kind = 'vote' then
+    if coalesce(p_payload ->> 'city', '') not in ('', '후쿠오카', '오사카', '도쿄') then
+      return null;
+    end if;
+    s := jsonb_set(s, array['votes', p_actor], to_jsonb(p_payload ->> 'city'));
+  elsif p_kind = 'proposal' then
+    if length(trim(coalesce(p_payload ->> 'title', ''))) = 0
+       or length(p_payload ->> 'title') > 200
+       or length(coalesce(p_payload ->> 'body', '')) > 5000 then
+      return null;
+    end if;
+    s := jsonb_set(
+      s,
+      '{proposals}',
+      jsonb_build_array(jsonb_build_object(
+        'title', p_payload ->> 'title',
+        'body', coalesce(p_payload ->> 'body', ''),
+        'by', p_actor,
+        'likes', '[]'::jsonb
+      )) || (s -> 'proposals')
+    );
+  elsif p_kind = 'check' then
+    if coalesce(p_payload ->> 'index', '') !~ '^[0-9]{1,2}$'
+       or jsonb_typeof(p_payload -> 'value') <> 'boolean' then
+      return null;
+    end if;
+    s := jsonb_set(s, array['checks', p_payload ->> 'index'], p_payload -> 'value');
+  elsif p_kind = 'like' then
+    if coalesce(p_payload ->> 'index', '') !~ '^[0-9]{1,4}$' then
+      return null;
+    end if;
+    idx := (p_payload ->> 'index')::int;
+    if idx >= jsonb_array_length(s -> 'proposals') then
+      return null;
+    end if;
+    likes := s -> 'proposals' -> idx -> 'likes';
+    if likes ? p_actor then
+      likes := (
+        select coalesce(jsonb_agg(x), '[]'::jsonb)
+        from jsonb_array_elements_text(likes) as x
+        where x <> p_actor
+      );
+    else
+      likes := likes || to_jsonb(p_actor);
+    end if;
+    s := jsonb_set(s, array['proposals', idx::text, 'likes'], likes);
+  else
+    return null;
+  end if;
+
+  update public.japan_trip_rooms set state = s where token_hash = h;
+  return s;
+end $$;
+
+revoke all on function public.japan_trip_create(text, jsonb) from public;
+revoke all on function public.japan_trip_state(text) from public;
+revoke all on function public.japan_trip_apply(text, text, text, jsonb) from public;
+grant execute on function public.japan_trip_create(text, jsonb) to anon;
+grant execute on function public.japan_trip_state(text) to anon;
+grant execute on function public.japan_trip_apply(text, text, text, jsonb) to anon;
