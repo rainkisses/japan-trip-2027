@@ -1,0 +1,44 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>민영·유빈·도은 일본 여행</title><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><link rel="apple-touch-icon" href="icon-192.png"><style>
+*{box-sizing:border-box;word-break:keep-all}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;background:#fff7f9;color:#263238}header{background:linear-gradient(135deg,#ff8fab,#ffb3c6);padding:22px 16px;color:#fff}h1{margin:0;font-size:26px}.sub{opacity:.95} .people{display:flex;gap:14px;margin-top:16px}.person{text-align:center;font-weight:700}.person img{width:76px;height:76px;object-fit:cover;border-radius:50%;border:3px solid #fff;display:block}nav{display:flex;gap:6px;overflow:auto;padding:10px;background:#fff;position:sticky;top:0;z-index:5}nav button,.btn{border:0;border-radius:999px;padding:11px 15px;background:#ffe5ec;font-weight:700;min-height:44px}nav button.on{background:#ff5d8f;color:#fff}main{padding:14px;max-width:900px;margin:auto}.card{background:#fff;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 3px 14px #0001}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}input,textarea,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;font-size:16px;margin:6px 0}label{font-weight:700}.small{color:#667;font-size:14px}.vote.on{background:#ff5d8f;color:#fff}#errBtn{position:fixed;left:12px;bottom:12px;background:#d00;color:#fff;display:none;z-index:9}#report{position:fixed;right:12px;bottom:12px;background:#263238;color:#fff}dialog{border:0;border-radius:16px;max-width:92vw}img.cap{max-width:100%;border-radius:12px}li{margin:7px 0}
+</style></head><body>
+<header><h1>일본 여행 2박 3일</h1><div class="sub">2027년 1월 18일 ~ 20일 · 첫 여행, 안전하게</div>
+<div class="people"><div class="person"><img src="minyoung.jpg" alt="민영">민영</div><div class="person"><img src="yubin.jpg" alt="유빈">유빈</div><div class="person"><img src="doeun.jpg" alt="도은">도은</div></div>
+<p class="small" id="sync">동기화 확인 중…</p></header>
+<nav id="tabs"></nav><main id="app"></main>
+<button id="errBtn" class="btn"></button><button id="report" class="btn">오류·개선 제보</button>
+<dialog id="dlg"><h3 id="dlgT"></h3><div id="dlgB"></div><button class="btn" onclick="dlg.close()">닫기</button></dialog>
+<script>
+const SB="https://acekvofdqoiahfjkzpod.supabase.co", KEY="sb_publishable_-jKVjkM4VVPFne9ag7cY7A_B3AbpA-L";
+let errors=[];addEventListener('error',e=>{errors.push(e.message+' '+(e.filename||'')+':'+e.lineno+' '+new Date().toLocaleTimeString());let b=errBtn;b.style.display='block';b.textContent='오류 '+errors.length+'건 · 내용 보기/복사';b.onclick=()=>show('오류 내용','<pre>'+errors.join('\n')+'</pre><button class=btn onclick="navigator.clipboard.writeText(errors.join(\'\\n\'))">복사</button>')});
+function show(t,h){dlgT.textContent=t;dlgB.innerHTML=h;dlg.showModal()}
+report.onclick=()=>show('오류·개선 제보','<textarea id=rp placeholder="내용을 적어 주세요"></textarea><button class=btn onclick="location.href=\'mailto:blueforest.note@gmail.com?subject=[일본여행앱 제보]&body=\'+encodeURIComponent(rp.value)">메일로 보내기</button>');
+const cities=[
+{name:'후쿠오카',price:'약 35만~47만원',air:'진에어 등',why:'공항에서 시내가 가깝고 동선이 짧아 첫 여행에 편해요.',airport:'국제선 터미널에는 지하철역이 없어요. 먼저 무료 셔틀버스로 국내선 터미널로 이동한 뒤 지하철을 타면 약 5분이면 하카타예요. 국내선 비행기를 타는 게 아니에요. 돌아올 때는 반대 순서라 셔틀 시간까지 여유를 잡으세요.',spots:'텐진 쇼핑·카페, 하카타역, 캐널시티, 오호리공원, 다자이후(낮 일정)'},
+{name:'오사카',price:'약 31만~40만원',air:'진에어·제주항공 등',why:'쇼핑과 먹거리가 많고 볼거리가 모여 있어요.',airport:'간사이공항에서 난바까지 난카이 라피트 최단 약 34분.',spots:'도톤보리, 신사이바시, 우메다, 오사카성, 유니버설(하루 일정)'},
+{name:'도쿄',price:'나리타 약 40만~46만원 · 김포-하네다 ANA 약 54만원부터',air:'제주항공·ANA 등',why:'선택지가 가장 많지만 이동이 길고 복잡해요.',airport:'하네다에서 시나가와 게이큐 약 11분, 나리타에서 우에노 스카이라이너 최단 약 41분.',spots:'시부야, 하라주쿠, 아사쿠사, 긴자, 지유가오카 카페'}];
+let me=localStorage.me||'민영', tab='추천', state=JSON.parse(localStorage.jt||'{"votes":{},"proposals":[],"checks":{}}');
+function save(){localStorage.jt=JSON.stringify(state);localStorage.me=me}
+async function rpc(fn,body){let r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw Error(r.status);return r.json()}
+async function sync(){let code=localStorage.code;if(!code){syncEl('공유 코드 입력 전에는 이 기기에만 저장돼요.');return}try{let s=await rpc('japan_trip_state',{p_token:code});if(s){state=s;save();syncEl('실시간 동기화 중 · 5초마다 확인');render()}}catch(e){syncEl('동기화 연결 전 · 이 기기에 저장 중')}}
+function syncEl(t){document.getElementById('sync').textContent=t}
+async function push(kind,payload){let code=localStorage.code;if(!code)return;try{await rpc('japan_trip_apply',{p_token:code,p_actor:me,p_kind:kind,p_payload:payload});sync()}catch(e){}}
+const tabs=['추천','제안방','계획 수립','확정','안전·체크리스트','사용법'];
+function render(){tabsEl();let h='';
+ if(tab=='추천'){h='<div class=card><label>나는 누구?</label><select onchange="me=this.value;save();render()">'+['민영','유빈','도은'].map(n=>`<option ${n==me?'selected':''}>${n}</option>`).join('')+'</select><p class=small>항공 가격은 2026-12-31 저녁 확인 기준, 수하물 포함 여부는 운임별 확인이 필요해요.</p></div><div class=grid>'+cities.map(c=>{let v=Object.entries(state.votes).filter(([k,x])=>x==c.name).map(([k])=>k);return `<section class=card><h2>${c.name}</h2><p>${c.why}</p><p><b>항공 가격대</b> ${c.price}<br><b>항공사 제안</b> ${c.air}</p><p><b>공항에서</b> ${c.airport}</p><p><b>갈 만한 곳</b> ${c.spots}</p><button class="btn vote ${state.votes[me]==c.name?'on':''}" onclick="vote('${c.name}')">${state.votes[me]==c.name?'투표 취소':'투표하기'}</button> <span>${v.join(' · ')}</span></section>`}).join('')+'</div>'}
+ if(tab=='제안방'){h=`<div class=card><h2>제안방</h2><p class=small>셋이 제안을 올리고 찬성해요. 다시 누르면 찬성이 취소돼요.</p><input id=pt placeholder="제안 제목"><textarea id=pb placeholder="내용"></textarea><button class=btn onclick="addP()">제안 올리기</button></div>`+state.proposals.map((p,i)=>`<div class=card><b>${p.title}</b> <span class=small>${p.by}</span><p>${p.body}</p><button class="btn vote ${p.likes.includes(me)?'on':''}" onclick="like(${i})">찬성 ${p.likes.length}</button></div>`).join('')}
+ if(tab=='계획 수립'){h='<div class=card><h2>계획 수립</h2><ol><li>도시 투표로 한 지역 정하기</li><li>항공권 시간·수하물 확인 후 예약</li><li>역 가까운 숙소 예약, 미성년 숙박 동의서 필요 여부 호텔에 문의</li><li>1일차 도착·숙소·저녁, 2일차 핵심 일정, 3일차 공항 여유 있게</li><li>예산 나누기와 비상 연락 정하기</li></ol></div>'}
+ if(tab=='확정'){h=`<div class=card><h2>확정 자료함</h2><p class=small>예약 캡처 사진·PDF를 올려 두세요. 이 기기에 저장돼요.</p><input type=file accept="image/*,.pdf" onchange="cap(this)"><div id=caps></div></div>`}
+ if(tab=='안전·체크리스트'){let items=['여권 유효기간 확인','항공·숙소 예약 캡처 저장','호텔 보호자 동의서 문의','여행자보험','eSIM·로밍','엔화·카드·비상금 나누기','밤에는 셋이 함께 이동','숙소 주소 일본어로 저장','경찰 110 · 구급 119 저장','부모님과 매일 연락 시간 정하기'];h='<div class=card><h2>안전 약속·체크리스트</h2>'+items.map((x,i)=>`<label style="display:block"><input type=checkbox style="width:auto" ${state.checks[i]?'checked':''} onchange="chk(${i},this.checked)"> ${x}</label>`).join('')+'</div>'}
+ if(tab=='사용법'){h=`<div class=card><h2>아이폰 설치</h2><p>Safari에서 이 페이지를 열고 공유 버튼 → 홈 화면에 추가를 누르세요.</p><label>공유 코드</label><input id=code value="${localStorage.code||''}" placeholder="셋이 정한 코드"><button class=btn onclick="localStorage.code=code.value.trim();sync()">동기화 연결</button></div>`}
+ app.innerHTML=h;if(tab=='확정')drawCaps()}
+function tabsEl(){document.getElementById('tabs').innerHTML=tabs.map(t=>`<button class="${t==tab?'on':''}" onclick="tab='${t}';render()">${t}</button>`).join('')}
+function vote(c){state.votes[me]=state.votes[me]==c?'':c;save();render();push('vote',{city:state.votes[me]})}
+function addP(){if(!pt.value)return;state.proposals.unshift({title:pt.value,body:pb.value,by:me,likes:[]});save();render();push('proposal',{title:pt.value,body:pb.value})}
+function like(i){let p=state.proposals[i];p.likes=p.likes.includes(me)?p.likes.filter(x=>x!=me):[...p.likes,me];save();render();push('like',{index:i})}
+function chk(i,v){state.checks[i]=v;save();push('check',{index:i,value:v})}
+function cap(inp){let f=inp.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{let a=JSON.parse(localStorage.caps||'[]');a.push({name:f.name,data:r.result});localStorage.caps=JSON.stringify(a);drawCaps()};r.readAsDataURL(f)}
+function drawCaps(){let a=JSON.parse(localStorage.caps||'[]');caps.innerHTML=a.map((x,i)=>`<div><p>${x.name} <button class=btn onclick="delCap(${i})">삭제</button></p>${x.data.startsWith('data:image')?`<img class=cap src="${x.data}">`:''}</div>`).join('')}
+function delCap(i){let a=JSON.parse(localStorage.caps||'[]');a.splice(i,1);localStorage.caps=JSON.stringify(a);drawCaps()}
+render();sync();setInterval(sync,5000);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
